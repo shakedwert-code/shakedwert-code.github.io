@@ -6,8 +6,10 @@
 import { Image } from 'astro:assets';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import PageIntro from '../components/PageIntro.astro';
+import ProjectDetails from '../components/ProjectDetails.astro';
 import { name } from '../data/site';
 import backs from '../assets/shaks/backs.jpg';
+import dog from '../assets/shaks/dog.jpg';
 import duo from '../assets/shaks/duo.jpg';
 import khaki from '../assets/shaks/khaki.jpg';
 import profile from '../assets/shaks/profile.jpg';
@@ -32,13 +34,14 @@ const info = [
 ];
 
 // The photos keep their own proportions and colours: nothing is cropped or tinted.
-// All at one size, in a grid of three, with the label's facts in the last place.
+// All at one size, in a grid of three, with the text and facts below, as on the project pages.
 const photos = [
 	{ src: khaki, alt: 'A woman in a khaki SHAKS bucket hat with an embroidered red cherry-blossom patch' },
 	{ src: backs, alt: 'Two women seen from behind in khaki and blue SHAKS bucket hats, each embroidered with the SHAKS logo' },
 	{ src: duo, alt: 'A woman in a blue SHAKS hat and a man in a charcoal one, both with the cherry-blossom patch' },
-	{ src: smile, alt: 'A man laughing in a charcoal SHAKS bucket hat with a black chin cord' },
+	{ src: dog, alt: 'A woman laughing in a blue SHAKS hat with the cherry-blossom patch, petting a dog' },
 	{ src: profile, alt: 'A woman in a khaki SHAKS hat holding its chin cord, looking over her shoulder' },
+	{ src: smile, alt: 'A man laughing in a charcoal SHAKS bucket hat with a black chin cord' },
 ];
 ---
 
@@ -50,10 +53,6 @@ const photos = [
 		<PageIntro title="SHAKS" />
 		<div class="content">
 			<p class="subtitle">{subtitle}</p>
-
-			<div class="description">
-				{paragraphs.map((p) => <p>{p}</p>)}
-			</div>
 
 			<div class="photos">
 				{
@@ -68,15 +67,9 @@ const photos = [
 						/>
 					))
 				}
-				<dl class="facts">
-					{info.map(({ label, value }) => (
-						<div>
-							<dt>{label}</dt>
-							<dd>{value}</dd>
-						</div>
-					))}
-				</dl>
 			</div>
+
+			<ProjectDetails paragraphs={paragraphs} info={info} />
 		</div>
 	</main>
 </BaseLayout>
@@ -97,28 +90,11 @@ const photos = [
 		line-height: 1.25;
 	}
 
-	/* The same reading size as the project pages. */
-	.description {
-		max-width: 40em;
-		margin-top: 28px;
-		font-size: 17px;
-		font-weight: 400;
-		line-height: 1.55;
-	}
-
-	.description p {
-		margin: 0;
-	}
-
-	.description p + p {
-		margin-top: 1em;
-	}
-
 	.photos {
 		display: grid;
 		grid-template-columns: repeat(3, minmax(0, 1fr));
 		gap: 24px;
-		margin-top: 48px;
+		margin-top: 40px;
 	}
 
 	img {
@@ -127,48 +103,11 @@ const photos = [
 		height: auto;
 	}
 
-	/* The facts, like the project pages', in the place of a sixth photo. */
-	.facts {
-		display: grid;
-		gap: 22px;
-		align-content: start;
-		margin: 0;
-		padding-top: 24px;
-		border-top: 1px solid #262626;
-	}
-
-	dt {
-		color: #999;
-		font-size: 11px;
-		font-weight: 500;
-		letter-spacing: 0.08em;
-		line-height: 1.4;
-		text-transform: uppercase;
-	}
-
-	dd {
-		margin: 5px 0 0;
-		font-size: 14px;
-		font-weight: 400;
-		line-height: 1.45;
-	}
-
-	/* Two across: the first photo on its own, then two by two, then the facts. */
+	/* Two across: three rows of two. */
 	@media (max-width: 1000px) {
 		.photos {
 			grid-template-columns: repeat(2, minmax(0, 1fr));
 			gap: 16px;
-		}
-
-		.photos :global(img:first-child),
-		.facts {
-			grid-column: 1 / -1;
-		}
-
-		.facts {
-			grid-template-columns: repeat(2, minmax(0, 1fr));
-			gap: 22px 20px;
-			margin-top: 24px;
 		}
 	}
 
@@ -181,13 +120,9 @@ const photos = [
 			font-size: 20px;
 		}
 
-		.description {
-			margin-top: 20px;
-		}
-
 		.photos {
 			gap: 10px;
-			margin-top: 32px;
+			margin-top: 28px;
 		}
 	}
 </style>
