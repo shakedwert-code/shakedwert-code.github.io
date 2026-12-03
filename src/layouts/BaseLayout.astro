@@ -43,6 +43,10 @@ const person = {
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
 		<link rel="icon" href="/favicon.ico?v=2" sizes="32x32" />
 		<link rel="icon" type="image/svg+xml" href="/favicon.svg?v=2" />
+		<!-- Search results want an icon in a multiple of 48px. -->
+		<link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png" />
+		<link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png" />
+		<link rel="apple-touch-icon" href="/apple-touch-icon.png" />
 		<!-- Fonts the first screen needs, fetched at once, so nothing shifts as they arrive. -->
 		<link rel="preload" href={displayFont} as="font" type="font/woff2" crossorigin />
 		<link rel="preload" href={barFont} as="font" type="font/woff2" crossorigin />
