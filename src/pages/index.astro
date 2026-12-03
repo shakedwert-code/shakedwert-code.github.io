@@ -93,8 +93,9 @@ const headline = [
 		width: calc(208 * var(--u));
 	}
 
-	/* Scrolling down, it grows back to the mockup's size. Only where the browser ties
-	   animation to scrolling; elsewhere it simply stays a little smaller. */
+	/* Scrolling down, it grows well past the mockup's size while still in full view, then
+	   passes behind the parts below. Only where the browser ties animation to scrolling;
+	   elsewhere it simply stays a little smaller. */
 	@supports (animation-timeline: scroll()) {
 		@media (prefers-reduced-motion: no-preference) and (min-width: 1081px) {
 			.canvas :global(.hero) {
@@ -115,12 +116,12 @@ const headline = [
 			   into the shorthand above, which browsers reject. */
 			.page .canvas :global(.hero) {
 				animation-timeline: auto, scroll(root), auto;
-				animation-range: normal, 0 70vh, normal;
+				animation-range: normal, 0 45vh, normal;
 			}
 
 			.page .canvas :global(.hero.lit) {
 				animation-timeline: auto, scroll(root);
-				animation-range: normal, 0 70vh;
+				animation-range: normal, 0 45vh;
 			}
 		}
 	}
@@ -209,7 +210,7 @@ const headline = [
 		}
 
 		to {
-			scale: 1.43;
+			scale: 1.65;
 		}
 	}
 

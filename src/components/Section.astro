@@ -22,6 +22,9 @@ const { id, title, wideOnly = false } = Astro.props;
 
 <style>
 	.section {
+		/* Above the home page's star, so the star passes behind the content as it grows. */
+		position: relative;
+		z-index: 1;
 		padding: calc(40 * var(--u)) calc(59 * var(--u)) calc(50 * var(--u));
 		color: #f0ede8;
 		font-family: 'Outfit', sans-serif;
