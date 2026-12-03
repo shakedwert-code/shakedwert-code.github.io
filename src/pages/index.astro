@@ -102,8 +102,6 @@ const headline = [
 					float 3.5s ease-in-out infinite alternate,
 					star-grows linear both,
 					star-settles 1.3s cubic-bezier(0.65, 0, 0.35, 1) 1.75s both;
-				animation-timeline: auto, scroll(root), auto;
-				animation-range: normal, 0 70vh, normal;
 			}
 
 			/* Coming back to this page, it is already in its place. */
@@ -111,6 +109,16 @@ const headline = [
 				animation:
 					float 3.5s ease-in-out infinite alternate,
 					star-grows linear both;
+			}
+
+			/* The tie to scrolling, in rules of their own: in the same rule, the build folds it
+			   into the shorthand above, which browsers reject. */
+			.page .canvas :global(.hero) {
+				animation-timeline: auto, scroll(root), auto;
+				animation-range: normal, 0 70vh, normal;
+			}
+
+			.page .canvas :global(.hero.lit) {
 				animation-timeline: auto, scroll(root);
 				animation-range: normal, 0 70vh;
 			}

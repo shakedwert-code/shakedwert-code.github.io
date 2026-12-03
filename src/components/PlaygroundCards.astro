@@ -54,6 +54,10 @@ const empty = import.meta.env.DEV ? Math.max(0, places - playground.length) : 0;
 		@media (prefers-reduced-motion: no-preference) {
 			.cards > :global(*) {
 				animation: grow linear both;
+			}
+
+			/* In a rule of its own, so the build doesn't fold it into the shorthand. */
+			:global(html) .cards > :global(*) {
 				animation-timeline: view();
 				animation-range: entry 0% cover 35%;
 			}
