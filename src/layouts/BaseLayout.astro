@@ -8,7 +8,7 @@ import barFont from '@fontsource/outfit/files/outfit-latin-700-normal.woff2?url'
 import textFont from '@fontsource/outfit/files/outfit-latin-400-normal.woff2?url';
 import SmearFilter from '../components/SmearFilter.astro';
 import TopBar from '../components/TopBar.astro';
-import { menu } from '../data/site';
+import { contact, menu, name } from '../data/site';
 import '../styles/global.css';
 
 interface Props {
@@ -16,7 +16,24 @@ interface Props {
 	description?: string;
 }
 
-const { title = 'Portfolio', description = '' } = Astro.props;
+const {
+	title = `${name} – Brand & Motion Designer`,
+	description = `Portfolio of ${name}, a designer working in motion, animation and branding. Final-year Visual Communication student at Shenkar, specializing in Motion Design.`,
+} = Astro.props;
+
+// What search engines and link previews (WhatsApp, LinkedIn) read.
+const canonical = new URL(Astro.url.pathname, Astro.site);
+const shareImage = new URL('/og.jpg', Astro.site);
+const home = Astro.url.pathname === '/';
+const person = {
+	'@context': 'https://schema.org',
+	'@type': 'Person',
+	name,
+	url: Astro.site?.href,
+	jobTitle: 'Brand & Motion Designer',
+	alumniOf: 'Shenkar College of Engineering, Design and Art',
+	sameAs: contact.filter(({ href }) => href.startsWith('https://www.')).map(({ href }) => href),
+};
 ---
 
 <!doctype html>
@@ -31,8 +48,20 @@ const { title = 'Portfolio', description = '' } = Astro.props;
 		<link rel="preload" href={barFont} as="font" type="font/woff2" crossorigin />
 		<link rel="preload" href={textFont} as="font" type="font/woff2" crossorigin />
 		<meta name="generator" content={Astro.generator} />
-		{description && <meta name="description" content={description} />}
 		<title>{title}</title>
+		<meta name="description" content={description} />
+		<link rel="canonical" href={canonical} />
+		<link rel="sitemap" href="/sitemap.xml" />
+		<meta property="og:type" content="website" />
+		<meta property="og:site_name" content={name} />
+		<meta property="og:title" content={title} />
+		<meta property="og:description" content={description} />
+		<meta property="og:url" content={canonical} />
+		<meta property="og:image" content={shareImage} />
+		<meta property="og:image:width" content="1200" />
+		<meta property="og:image:height" content="630" />
+		<meta name="twitter:card" content="summary_large_image" />
+		{home && <script type="application/ld+json" set:html={JSON.stringify(person)} />}
 	</head>
 	<body>
 		<SmearFilter />

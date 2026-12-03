@@ -23,9 +23,13 @@ interface Props {
 }
 
 const { project, previous, next } = Astro.props;
+
+// The first paragraph, cut to the length search results show.
+const first = project.text.trim().split(/\n\s*\n/)[0]?.replace(/\s+/g, ' ') ?? '';
+const summary = first.length > 160 ? `${first.slice(0, first.lastIndexOf(' ', 157))}…` : first || undefined;
 ---
 
-<BaseLayout title={`${project.title} – ${name}`}>
+<BaseLayout title={`${project.title.replace(/\s*\n\s*/g, ' ')}${project.subtitle ? ` — ${project.subtitle}` : ''} – ${name}`} description={summary}>
 	<main class="page work quiet">
 		<div class="content">
 			<a class="back" href="/work/">
