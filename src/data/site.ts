@@ -2,6 +2,7 @@ export const name = 'Shaked Wertheimer';
 
 export const menu = [
 	{ label: 'Work', href: '/work/' },
+	{ label: 'SHAKS', href: '/shaks/' },
 	{ label: 'AI Playground', href: '/playground/' },
 	{ label: 'About', href: '/about/' },
 	{ label: 'Let’s talk', href: '/lets-talk/' },

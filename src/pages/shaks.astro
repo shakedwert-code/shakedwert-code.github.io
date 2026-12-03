@@ -1,0 +1,189 @@
+---
+/**
+ * SHAKS, Shaked's own headwear label. A lookbook rather than a project page: the photos
+ * lead, with a short introduction and the label's facts between them.
+ */
+import { Image } from 'astro:assets';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageIntro from '../components/PageIntro.astro';
+import ProjectDetails from '../components/ProjectDetails.astro';
+import { name } from '../data/site';
+import backs from '../assets/shaks/backs.jpg';
+import duo from '../assets/shaks/duo.jpg';
+import khaki from '../assets/shaks/khaki.jpg';
+import profile from '../assets/shaks/profile.jpg';
+import smile from '../assets/shaks/smile.jpg';
+
+const subtitle = 'Small batches. Designed by me, worn by you.';
+
+const paragraphs = [
+	'Four years ago, I was looking for a specific kind of hat and couldn’t find one I liked. So I decided to make my own.',
+	'What started as a personal project quickly turned into something bigger. I started selling small batches of hats, and word spread naturally.',
+	'Today, I release a small collection roughly once a year, selling mostly through word of mouth. SHAKS remains an independent, small-scale project where I get to turn my own graphic designs into something people actually wear.',
+];
+
+const info = [
+	{ label: 'Discipline', value: 'Graphic Design, Merchandise Design' },
+	{ label: 'Context', value: 'Independent, Self-Initiated Project' },
+	{ label: 'Established', value: '2022' },
+	{ label: 'Status', value: 'Ongoing' },
+	{ label: 'Format', value: 'Limited-Edition Headwear' },
+	{ label: 'Technique', value: 'Embroidery' },
+	{ label: 'Role', value: 'Design, Brand Development & Production' },
+];
+
+// The photos keep their own proportions and colours: nothing is cropped or tinted.
+const lead = [
+	{
+		src: khaki,
+		alt: 'A woman in a khaki SHAKS bucket hat with an embroidered red cherry-blossom patch',
+		sizes: '(max-width: 640px) 92vw, 54vw',
+	},
+	{
+		src: backs,
+		alt: 'Two women seen from behind in khaki and blue SHAKS bucket hats, each embroidered with the SHAKS logo',
+		sizes: '(max-width: 640px) 92vw, 38vw',
+	},
+];
+
+const more = [
+	{ src: duo, alt: 'A woman in a blue SHAKS hat and a man in a charcoal one, both with the cherry-blossom patch' },
+	{ src: smile, alt: 'A man laughing in a charcoal SHAKS bucket hat with a black chin cord' },
+	{ src: profile, alt: 'A woman in a khaki SHAKS hat holding its chin cord, looking over her shoulder' },
+];
+---
+
+<BaseLayout
+	title={`SHAKS – ${name}`}
+	description={`SHAKS is ${name}’s independent headwear label: small batches of embroidered hats, designed by her, released about once a year.`}
+>
+	<main class="page quiet">
+		<PageIntro title="SHAKS" />
+		<div class="content">
+			<p class="subtitle">{subtitle}</p>
+
+			<div class="lead">
+				{
+					lead.map(({ src, alt, sizes }) => (
+						<Image
+							src={src}
+							alt={alt}
+							widths={[600, 900, 1333]}
+							sizes={sizes}
+							quality={88}
+							loading="eager"
+						/>
+					))
+				}
+			</div>
+
+			<ProjectDetails paragraphs={paragraphs} info={info} />
+
+			<div class="more">
+				{
+					more.map(({ src, alt }) => (
+						<Image
+							src={src}
+							alt={alt}
+							widths={[450, 900, 1333]}
+							sizes="(max-width: 640px) 92vw, 31vw"
+							quality={88}
+						/>
+					))
+				}
+			</div>
+		</div>
+	</main>
+</BaseLayout>
+
+<style>
+	.content {
+		padding: 0 calc(59 * var(--u)) calc(90 * var(--u));
+		color: #f0ede8;
+		font-family: 'Outfit', sans-serif;
+	}
+
+	.subtitle {
+		max-width: 22em;
+		margin: 0;
+		color: #f0ede8;
+		font-size: clamp(22px, 1.8vw, 28px);
+		font-weight: 500;
+		line-height: 1.25;
+	}
+
+	img {
+		display: block;
+		width: 100%;
+		height: auto;
+	}
+
+	/* A large photo and a smaller one that starts lower, like facing pages of a lookbook. */
+	.lead {
+		display: grid;
+		grid-template-columns: repeat(12, minmax(0, 1fr));
+		gap: 24px;
+		align-items: start;
+		margin-top: 40px;
+	}
+
+	.lead :global(img:first-child) {
+		grid-column: 1 / span 7;
+	}
+
+	.lead :global(img:last-child) {
+		grid-column: 8 / span 5;
+		margin-top: 22%;
+	}
+
+	.more {
+		display: grid;
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+		gap: 24px;
+		margin-top: 72px;
+	}
+
+	@media (max-width: 1000px) {
+		.lead,
+		.more {
+			gap: 20px;
+		}
+
+		.more {
+			margin-top: 56px;
+		}
+	}
+
+	/* One photo across, then the last two side by side. */
+	@media (max-width: 640px) {
+		.content {
+			padding-inline: calc(20 * var(--u));
+		}
+
+		.subtitle {
+			font-size: 20px;
+		}
+
+		.lead {
+			grid-template-columns: minmax(0, 1fr);
+			gap: 12px;
+			margin-top: 28px;
+		}
+
+		.lead :global(img:first-child),
+		.lead :global(img:last-child) {
+			grid-column: auto;
+			margin-top: 0;
+		}
+
+		.more {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+			gap: 12px;
+			margin-top: 40px;
+		}
+
+		.more :global(img:first-child) {
+			grid-column: 1 / -1;
+		}
+	}
+</style>
