@@ -1,0 +1,242 @@
+---
+/**
+ * A card with slides to swipe or click through, and a small star for each slide.
+ * The slides sit in a sideways scrolling list, so swiping works without the script.
+ */
+import { Image } from 'astro:assets';
+import type { PlaygroundProject } from '../data/playground';
+import { heroStar, roundedStar } from '../utils/star';
+import Title from './Title.astro';
+
+interface Props {
+	title: string;
+	slides: NonNullable<PlaygroundProject['slides']>;
+}
+
+const { title, slides } = Astro.props;
+const star = roundedStar(heroStar, 12);
+---
+
+<article class="carousel">
+	<div class="viewer" role="group" aria-roledescription="carousel" aria-label={title}>
+		<ul class="track" tabindex="0" aria-label={`${title}, slides`}>
+			{
+				slides.map(({ src, alt }, i) => (
+					<li>
+						<Image
+							src={src}
+							alt={alt}
+							widths={[500, 800, 1200, 1600]}
+							sizes="(max-width: 640px) 90vw, (max-width: 900px) 42vw, 28vw"
+							loading={i === 0 ? 'eager' : 'lazy'}
+							decoding={i === 0 ? 'sync' : 'async'}
+						/>
+					</li>
+				))
+			}
+		</ul>
+		<button class="previous" type="button" aria-label="Previous slide" hidden>
+			<svg viewBox="0 0 28 32" aria-hidden="true"><path d="M5 2L25 16L5 30V19.5L9.5 16L5 12.5Z"></path></svg>
+		</button>
+		<button class="next" type="button" aria-label="Next slide" hidden>
+			<svg viewBox="0 0 28 32" aria-hidden="true"><path d="M5 2L25 16L5 30V19.5L9.5 16L5 12.5Z"></path></svg>
+		</button>
+	</div>
+	<div class="caption">
+		<Title lines={[title]} level={2} />
+		<p class="position">
+			<span class="count" aria-live="polite">Slide 1 of {slides.length}</span>
+			{
+				slides.map((_, i) => (
+					<svg
+						viewBox={`0 0 ${star.w} ${star.h}`}
+						class:list={['dot', { current: i === 0 }]}
+						aria-hidden="true"
+					>
+						<path d={star.path} />
+					</svg>
+				))
+			}
+		</p>
+	</div>
+</article>
+
+<style>
+	.viewer {
+		position: relative;
+	}
+
+	.track {
+		display: flex;
+		aspect-ratio: 4 / 5;
+		margin: 0;
+		padding: 0;
+		overflow-x: auto;
+		overflow-y: hidden;
+		overscroll-behavior-x: contain;
+		scroll-snap-type: x mandatory;
+		scrollbar-width: none;
+		list-style: none;
+	}
+
+	.track::-webkit-scrollbar {
+		display: none;
+	}
+
+	.track:focus-visible {
+		outline: 2px solid var(--red);
+		outline-offset: 6px;
+	}
+
+	li {
+		flex: 0 0 100%;
+		scroll-snap-align: start;
+		scroll-snap-stop: always;
+	}
+
+	li :global(img) {
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+	}
+
+	/* Thick red arrows in the headline's ink, with no circle around them. The shadow keeps
+	   them clear on a red picture. */
+	button {
+		position: absolute;
+		top: calc(50% - 28px);
+		display: grid;
+		place-items: center;
+		width: 48px;
+		height: 56px;
+		padding: 6px;
+		border: 0;
+		background: none;
+		cursor: pointer;
+	}
+
+	button[hidden] {
+		display: none;
+	}
+
+	.previous {
+		left: 4px;
+	}
+
+	.next {
+		right: 4px;
+	}
+
+	.previous svg {
+		transform: scaleX(-1);
+	}
+
+	button:focus-visible {
+		outline: 2px solid var(--text);
+		outline-offset: 0;
+	}
+
+	button svg {
+		width: 34px;
+		overflow: visible;
+		filter: drop-shadow(0 1px 5px rgb(0 0 0 / 0.45));
+		transition: translate 0.25s ease-out;
+	}
+
+	button path {
+		fill: url(#ink) var(--red);
+		stroke: url(#ink) var(--red);
+		stroke-width: 3.5;
+		stroke-linejoin: round;
+	}
+
+	@media (hover: hover) {
+		.previous:hover svg {
+			translate: -3px 0;
+		}
+
+		.next:hover svg {
+			translate: 3px 0;
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		button svg {
+			transition: none;
+		}
+	}
+
+	.caption {
+		display: grid;
+		gap: 14px;
+	}
+
+	.position {
+		display: flex;
+		gap: 7px;
+		margin: 0;
+	}
+
+	/* For screen readers. The stars show the same thing. */
+	.count {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		overflow: hidden;
+		clip-path: inset(50%);
+		white-space: nowrap;
+	}
+
+	/* Grey stars, and one red star for the slide on show. */
+	.dot {
+		width: 13px;
+		overflow: visible;
+		fill: #555;
+		transition: fill 0.2s;
+	}
+
+	.dot.current {
+		fill: var(--red);
+	}
+</style>
+
+<script>
+	const calm = matchMedia('(prefers-reduced-motion: reduce)');
+
+	document.querySelectorAll<HTMLElement>('.carousel').forEach((card) => {
+		const track = card.querySelector<HTMLElement>('.track')!;
+		const dots = card.querySelectorAll('.dot');
+		const count = card.querySelector('.count')!;
+		const total = track.children.length;
+		let current = 0;
+
+		const step = (by: number) => {
+			// After the last slide comes the first, and the other way round.
+			const target = (current + by + total) % total;
+			track.scrollTo({
+				left: target * track.clientWidth,
+				behavior: calm.matches ? 'auto' : 'smooth',
+			});
+		};
+
+		const bind = (name: string, by: number) => {
+			const button = card.querySelector<HTMLButtonElement>(name)!;
+			button.hidden = total < 2;
+			button.addEventListener('click', () => step(by));
+		};
+		bind('.previous', -1);
+		bind('.next', 1);
+
+		track.addEventListener(
+			'scroll',
+			() => {
+				const now = Math.round(track.scrollLeft / track.clientWidth);
+				if (now === current) return;
+				current = now;
+				dots.forEach((dot, i) => dot.classList.toggle('current', i === current));
+				count.textContent = `Slide ${current + 1} of ${total}`;
+			},
+			{ passive: true },
+		);
+	});
+</script>

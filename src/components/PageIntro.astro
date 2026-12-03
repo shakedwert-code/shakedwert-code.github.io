@@ -1,0 +1,30 @@
+---
+/** The page title, exactly where the home page has its first line. */
+import Headline from './Headline.astro';
+
+interface Props {
+	title: string;
+}
+
+const { title } = Astro.props;
+---
+
+<div class="intro">
+	<Headline lines={[title]} />
+</div>
+
+<style>
+	.intro {
+		position: relative;
+		height: calc(150 * var(--u));
+		margin-top: calc(-75 * var(--u));
+	}
+
+	@media (max-width: 640px) {
+		.intro {
+			height: auto;
+			margin-top: 0;
+			padding: calc(6 * var(--u)) calc(20 * var(--u)) 0;
+		}
+	}
+</style>

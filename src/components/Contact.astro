@@ -1,0 +1,95 @@
+---
+/**
+ * The contact links as a quiet list: each name in off-white on its own row, between thin
+ * lines, with an arrow. Name and arrow turn red on hover. An item without an href shows
+ * as plain text.
+ */
+interface Props {
+	items: { label: string; href?: string }[];
+}
+
+const { items } = Astro.props;
+const newTab = { target: '_blank', rel: 'noopener noreferrer' };
+---
+
+<ul>
+	{
+		items.map(({ label, href }) => (
+			<li>
+				{href ? (
+					<a href={href} {...(href.startsWith('http') ? newTab : {})}>
+						{label}
+						<svg viewBox="0 0 16 16" aria-hidden="true">
+							<path d="M3 13L13 3M5 3H13V11" />
+						</svg>
+					</a>
+				) : (
+					<span>{label}</span>
+				)}
+			</li>
+		))
+	}
+</ul>
+
+<style>
+	ul {
+		margin: 0;
+		padding: 0;
+		border-top: 1px solid var(--line);
+		list-style: none;
+		font-family: 'Outfit', sans-serif;
+		font-size: clamp(22px, 1.8vw, 28px);
+		font-weight: 500;
+		line-height: 1.2;
+	}
+
+	li {
+		border-bottom: 1px solid var(--line);
+	}
+
+	a,
+	span {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 24px;
+		padding: 0.7em 0;
+		color: var(--text);
+		text-decoration: none;
+		transition: color 0.2s;
+	}
+
+	svg {
+		flex: none;
+		width: 0.55em;
+		fill: none;
+		stroke: var(--muted);
+		stroke-width: 1.6;
+		stroke-linecap: round;
+		stroke-linejoin: round;
+		transition:
+			stroke 0.2s,
+			transform 0.3s ease-out;
+	}
+
+	a:hover {
+		color: var(--red);
+	}
+
+	a:hover svg {
+		stroke: var(--red);
+		transform: translate(2px, -2px);
+	}
+
+	a:focus-visible {
+		outline: 2px solid var(--red);
+		outline-offset: 4px;
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		a,
+		svg {
+			transition: none;
+		}
+	}
+</style>

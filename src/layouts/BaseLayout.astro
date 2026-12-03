@@ -1,0 +1,42 @@
+---
+import '@fontsource-variable/climate-crisis';
+import '@fontsource/outfit/latin-400.css';
+import '@fontsource/outfit/latin-500.css';
+import '@fontsource/outfit/latin-700.css';
+import displayFont from '@fontsource-variable/climate-crisis/files/climate-crisis-latin-year-normal.woff2?url';
+import barFont from '@fontsource/outfit/files/outfit-latin-700-normal.woff2?url';
+import textFont from '@fontsource/outfit/files/outfit-latin-400-normal.woff2?url';
+import SmearFilter from '../components/SmearFilter.astro';
+import TopBar from '../components/TopBar.astro';
+import { menu } from '../data/site';
+import '../styles/global.css';
+
+interface Props {
+	title?: string;
+	description?: string;
+}
+
+const { title = 'Portfolio', description = '' } = Astro.props;
+---
+
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<link rel="icon" href="/favicon.ico?v=2" sizes="32x32" />
+		<link rel="icon" type="image/svg+xml" href="/favicon.svg?v=2" />
+		<!-- Fonts the first screen needs, fetched at once, so nothing shifts as they arrive. -->
+		<link rel="preload" href={displayFont} as="font" type="font/woff2" crossorigin />
+		<link rel="preload" href={barFont} as="font" type="font/woff2" crossorigin />
+		<link rel="preload" href={textFont} as="font" type="font/woff2" crossorigin />
+		<meta name="generator" content={Astro.generator} />
+		{description && <meta name="description" content={description} />}
+		<title>{title}</title>
+	</head>
+	<body>
+		<SmearFilter />
+		<TopBar items={menu} />
+		<slot />
+	</body>
+</html>

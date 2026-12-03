@@ -1,0 +1,206 @@
+---
+/**
+ * The name, which leads home, and the main links. On smaller screens the links move
+ * into a full-screen menu, opened from the button at the top right.
+ */
+import { name } from '../data/site';
+
+interface Props {
+	items: { label: string; href: string }[];
+}
+
+const { items } = Astro.props;
+const path = Astro.url.pathname.replace(/\/?$/, '/');
+---
+
+<header>
+	<a class="name ink-text" href="/">{name}</a>
+
+	<nav class="bar" aria-label="Main">
+		<ul>
+			{
+				items.map(({ label, href }) => (
+					<li>
+						<a class="ink-text" href={href} aria-current={href === path ? 'page' : href !== '/' && path.startsWith(href) ? 'true' : undefined}>
+							{label}
+						</a>
+					</li>
+				))
+			}
+		</ul>
+	</nav>
+
+	<button class="toggle" type="button" popovertarget="menu" aria-label="Open menu">
+		<svg viewBox="0 0 44 44" aria-hidden="true"><path d="M11 15H33M11 22H33M11 29H33"></path></svg>
+	</button>
+
+	<nav id="menu" class="night" popover aria-label="Main">
+		<button
+			class="toggle"
+			type="button"
+			popovertarget="menu"
+			popovertargetaction="hide"
+			aria-label="Close menu"
+		>
+			<svg viewBox="0 0 44 44" aria-hidden="true"><path d="M14 14L30 30M30 14L14 30"></path></svg>
+		</button>
+		<ul>
+			{
+				items.map(({ label, href }) => (
+					<li>
+						<a class="ink-text" href={href} aria-current={href === path ? 'page' : href !== '/' && path.startsWith(href) ? 'true' : undefined}>
+							{label}
+						</a>
+					</li>
+				))
+			}
+		</ul>
+	</nav>
+</header>
+
+<style>
+	/* The page's content starts 59 units into the 842-wide mockup. The bar sits above the
+	   page's top section, which overlaps it, so the links stay clickable. */
+	header {
+		--side: calc(59 / 842 * 100vw);
+		--top: 12px;
+		position: relative;
+		z-index: 1;
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 24px;
+		padding: var(--top) var(--side) 0;
+		/* Its own layer in page changes, so it stays still while the page fades. */
+		view-transition-name: top-bar;
+	}
+
+	.name,
+	.bar {
+		font-size: clamp(17px, 1.21vw, 26px);
+		line-height: 1;
+		white-space: nowrap;
+	}
+
+	.name {
+		padding: 1.35em 0;
+	}
+
+	ul {
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	/* Each link carries half of the gap on either side, so the whole row is easy to click.
+	   The row itself still ends on the last letter. */
+	.bar ul {
+		display: flex;
+		margin-right: calc(-1.3em - 0.14em);
+	}
+
+	.bar a {
+		display: block;
+		padding: 1.35em 1.3em;
+	}
+
+	.toggle,
+	#menu {
+		display: none;
+	}
+
+	/* Below this, the name and the links don't fit side by side. */
+	@media (max-width: 1000px) {
+		.name {
+			padding: 14px 0;
+		}
+
+		.bar {
+			display: none;
+		}
+
+		/* The icon's right edge lines up with the page margin. */
+		.toggle {
+			display: block;
+			flex: none;
+			width: 44px;
+			height: 44px;
+			margin-right: -11px;
+			padding: 0;
+			border: 0;
+			background: none;
+			cursor: pointer;
+		}
+
+		.toggle svg {
+			width: 44px;
+			fill: none;
+			stroke: var(--red);
+			stroke-width: 3;
+			stroke-linecap: round;
+			filter: url(#smear) drop-shadow(0 0 2px rgb(245 61 67 / 0.3))
+				drop-shadow(0 0 7px rgb(245 61 67 / 0.4));
+		}
+
+		.toggle:focus-visible {
+			outline: 2px solid var(--red);
+			outline-offset: -4px;
+		}
+
+		#menu {
+			position: fixed;
+			inset: 0;
+			width: 100%;
+			max-width: none;
+			height: 100dvh;
+			max-height: none;
+			margin: 0;
+			padding: 80px var(--side) 40px;
+			border: 0;
+			overflow-y: auto;
+		}
+
+		#menu:popover-open {
+			display: grid;
+			align-content: center;
+		}
+
+		/* Exactly where the open button is. */
+		#menu .toggle {
+			position: absolute;
+			top: var(--top);
+			right: var(--side);
+		}
+
+		#menu a {
+			display: block;
+			padding: 0.5em 0;
+			font-size: clamp(26px, 9vw, 44px);
+			line-height: 1.1;
+			letter-spacing: 0.08em;
+		}
+
+		:global(html:has(#menu:popover-open)) {
+			overflow: hidden;
+		}
+	}
+
+	@media (max-width: 640px) {
+		header {
+			--side: 20px;
+			--top: 6px;
+		}
+
+		.name {
+			font-size: 15px;
+		}
+	}
+</style>
+
+<script>
+	// Close the menu, so it isn't still open when coming back to the page.
+	const menu = document.getElementById('menu');
+	menu?.querySelectorAll('a').forEach((link) => {
+		link.addEventListener('click', () => menu.hidePopover());
+	});
+</script>

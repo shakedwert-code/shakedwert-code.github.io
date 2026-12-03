@@ -1,0 +1,36 @@
+---
+/**
+ * Defines the #smear filter: the headline's ink effect, sized for small text. It blurs
+ * the letters and sharpens them again, so they round off and spread slightly.
+ */
+---
+
+<svg width="0" height="0" aria-hidden="true" style="position: absolute">
+	<filter id="smear" color-interpolation-filters="sRGB">
+		<feGaussianBlur in="SourceAlpha" stdDeviation="0.75"></feGaussianBlur>
+		<feComponentTransfer result="spread">
+			<feFuncA type="linear" slope="5" intercept="-1.6"></feFuncA>
+		</feComponentTransfer>
+		<feFlood flood-color="#f53d43"></feFlood>
+		<feComposite in2="spread" operator="in" result="base"></feComposite>
+		<feComposite in="SourceGraphic" in2="spread" operator="in" result="texture"></feComposite>
+		<feMerge>
+			<feMergeNode in="base"></feMergeNode>
+			<feMergeNode in="texture"></feMergeNode>
+		</feMerge>
+	</filter>
+	<!-- The same smear in white, for small text in white. -->
+	<filter id="smear-white" color-interpolation-filters="sRGB">
+		<feGaussianBlur in="SourceAlpha" stdDeviation="0.75"></feGaussianBlur>
+		<feComponentTransfer result="spread">
+			<feFuncA type="linear" slope="5" intercept="-1.6"></feFuncA>
+		</feComponentTransfer>
+		<feFlood flood-color="#ffffff"></feFlood>
+		<feComposite in2="spread" operator="in" result="base"></feComposite>
+		<feComposite in="SourceGraphic" in2="spread" operator="in" result="texture"></feComposite>
+		<feMerge>
+			<feMergeNode in="base"></feMergeNode>
+			<feMergeNode in="texture"></feMergeNode>
+		</feMerge>
+	</filter>
+</svg>

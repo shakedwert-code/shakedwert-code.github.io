@@ -1,0 +1,41 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Headline from '../components/Headline.astro';
+import Star from '../components/Star.astro';
+import { heroStar } from '../utils/star';
+
+const headline = ['I design.', 'I direct.', 'I create.', 'I make', 'things', 'move.'];
+---
+
+<BaseLayout>
+	<main class="page">
+		<div class="canvas">
+			<Headline lines={headline} />
+			<Star points={heroStar} class="hero float" />
+		</div>
+	</main>
+</BaseLayout>
+
+<style>
+	.canvas {
+		position: relative;
+		height: calc(450 * var(--u));
+		/* The mockup's top space now holds the top bar. */
+		margin-top: calc(-45 * var(--u));
+	}
+
+	@media (max-width: 640px) {
+		.canvas {
+			display: grid;
+			gap: calc(40 * var(--u));
+			height: auto;
+			margin-top: 0;
+			padding: calc(6 * var(--u)) calc(20 * var(--u)) calc(40 * var(--u));
+		}
+
+		.canvas :global(.hero) {
+			--mobile-width: 62%;
+			justify-self: end;
+		}
+	}
+</style>

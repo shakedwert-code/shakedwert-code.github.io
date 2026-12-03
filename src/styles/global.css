@@ -1,0 +1,147 @@
+:root {
+	--night: #151515;
+	--red: #f53d43;
+	/* The quieter pages (all but the home page): off-white text, grey for secondary
+	   text and labels, thin dark lines. Red is kept for headings and things to click. */
+	--text: #f0ede8;
+	--muted: #999;
+	--line: #262626;
+	--font-display: 'Climate Crisis Variable', Impact, sans-serif;
+}
+
+*,
+*::before,
+*::after {
+	box-sizing: border-box;
+}
+
+/* Room for the scrollbar is kept on every page, so pages that scroll and pages that
+   don't are the same width, and the top bar doesn't move between them. */
+html {
+	-webkit-text-size-adjust: 100%;
+	scrollbar-gutter: stable;
+}
+
+/* Going from page to page, the new page fades in while the top bar stays put. */
+@view-transition {
+	navigation: auto;
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+	animation-duration: 0.2s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	@view-transition {
+		navigation: none;
+	}
+}
+
+html,
+.night {
+	background:
+		url('../assets/textures/dust.webp') 0 0 / 1024px,
+		var(--night) url('../assets/textures/night.webp') 0 0 / 256px;
+}
+
+body {
+	display: flex;
+	flex-direction: column;
+	min-height: 100svh;
+	margin: 0;
+	overflow-x: clip;
+	font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+	line-height: 1.5;
+	color: var(--red);
+	-webkit-font-smoothing: antialiased;
+}
+
+img,
+picture,
+video,
+svg {
+	display: block;
+	max-width: 100%;
+}
+
+/* One unit (--u) is one pixel of the 842-wide mockup (390 on mobile), scaled to the page. */
+.page {
+	container-type: inline-size;
+}
+
+.page > * {
+	--u: calc(100cqi / 842);
+	--glow: drop-shadow(0 0 calc(2 * var(--u)) rgb(245 61 67 / 0.45))
+		drop-shadow(0 0 calc(8 * var(--u)) rgb(245 61 67 / 0.4));
+}
+
+@media (max-width: 640px) {
+	.page > * {
+		--u: calc(100cqi / 390);
+	}
+}
+
+/* Small text in smeared red ink, for links and labels. */
+.ink-text {
+	font-family: 'Outfit', sans-serif;
+	font-weight: 700;
+	letter-spacing: 0.14em;
+	text-transform: uppercase;
+	text-decoration: none;
+	color: transparent;
+	background: var(--red) url('../assets/textures/ink.webp') 0 0 / 160px;
+	-webkit-background-clip: text;
+	background-clip: text;
+	filter: url(#smear) drop-shadow(0 0 0.12em rgb(245 61 67 / 0.3))
+		drop-shadow(0 0 0.5em rgb(245 61 67 / 0.4));
+}
+
+a.ink-text:hover,
+a.ink-text[aria-current] {
+	filter: url(#smear) drop-shadow(0 0 0.15em rgb(245 61 67 / 0.7))
+		drop-shadow(0 0 0.6em rgb(245 61 67 / 0.9));
+}
+
+a.ink-text:focus-visible {
+	outline: 2px solid var(--red);
+	outline-offset: -6px;
+}
+
+/* The grain and dust a little quieter on every page but the home page, so the work
+   comes first. */
+html:has(main.quiet) {
+	background:
+		linear-gradient(rgb(21 21 21 / 0.55), rgb(21 21 21 / 0.55)),
+		url('../assets/textures/dust.webp') 0 0 / 1024px,
+		var(--night) url('../assets/textures/night.webp') 0 0 / 256px;
+}
+
+/* A slow drift up and down, for the big star. */
+.float {
+	animation: float 3.5s ease-in-out infinite alternate;
+}
+
+@keyframes float {
+	from {
+		transform: translateY(calc(-8 * var(--u)));
+	}
+	to {
+		transform: translateY(calc(8 * var(--u)));
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.float {
+		animation: none;
+	}
+}
+
+/* Running text as tidy blocks: both edges straight, but each last line keeps its own
+   length, and words are never split. */
+.block-text {
+	text-align: justify;
+	text-wrap: pretty;
+	-webkit-hyphens: none;
+	hyphens: none;
+}

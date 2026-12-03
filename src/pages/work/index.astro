@@ -1,0 +1,259 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageIntro from '../../components/PageIntro.astro';
+import WorkCard from '../../components/WorkCard.astro';
+import { columnsFor, filters, gallery, ordered } from '../../data/projects';
+import { name } from '../../data/site';
+
+const spans = gallery.map(({ size }) => columnsFor[size]);
+---
+
+<BaseLayout title={`Work – ${name}`}>
+	<main class="page work quiet">
+		<PageIntro title="Work" />
+		<div class="content">
+			<nav class="filters" aria-label="Filter projects">
+				{
+					filters.map(({ id, label }) => (
+						<a
+							href={id === 'all' ? '/work/' : `#${id}`}
+							data-filter={id}
+							aria-current={id === 'all' ? 'true' : undefined}
+						>
+							{label}
+						</a>
+					))
+				}
+			</nav>
+			<div class="grid">
+				{
+					ordered.map((project, i) => (
+						<WorkCard
+							project={project}
+							span={spans[i]}
+							eager={i < 3}
+						/>
+					))
+				}
+				<p class="empty" hidden>Coming soon</p>
+			</div>
+		</div>
+	</main>
+</BaseLayout>
+
+<style>
+	.content {
+		padding: 0 calc(59 * var(--u)) calc(90 * var(--u));
+		color: #f0ede8;
+		font-family: 'Outfit', sans-serif;
+	}
+
+	/* Plain filters on a thin line; the chosen one in off-white with a red line under it. */
+	.filters {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0 32px;
+		border-bottom: 1px solid #262626;
+		font-size: 14px;
+		font-weight: 500;
+		letter-spacing: 0.04em;
+		line-height: 1;
+	}
+
+	.filters a {
+		position: relative;
+		padding: 18px 0;
+		color: #999;
+		text-decoration: none;
+		white-space: nowrap;
+		transition: color 0.2s;
+	}
+
+	.filters a:hover,
+	.filters a[aria-current] {
+		color: #f0ede8;
+	}
+
+	.filters a:focus-visible {
+		outline: 2px solid var(--red);
+		outline-offset: 2px;
+	}
+
+	/* The chosen filter's line draws in from the left; the previous one leaves to the right. */
+	.filters a::after {
+		content: '';
+		position: absolute;
+		inset: auto 0 -1px;
+		height: 2px;
+		background: var(--red);
+		transform: scaleX(0);
+		transform-origin: right;
+		transition: transform 0.35s ease-in;
+	}
+
+	.filters a[aria-current]::after {
+		transform: scaleX(1);
+		transform-origin: left;
+		transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+	}
+
+	/* 12 columns. Each card spans the columns set in the gallery settings; a filter only
+	   hides cards, so the rest keep their size. */
+	.grid {
+		display: grid;
+		grid-template-columns: repeat(12, minmax(0, 1fr));
+		align-items: start;
+		gap: 80px 24px;
+		padding-top: 48px;
+	}
+
+	.empty {
+		grid-column: 1 / -1;
+		margin: 0;
+		color: #999;
+		font-size: 17px;
+		font-weight: 400;
+	}
+
+	.empty[hidden] {
+		display: none;
+	}
+
+	/* A filter change moves the cards to their new places, quickly and quietly. */
+	:global(::view-transition-group(*)) {
+		animation-duration: 0.35s;
+		animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+	}
+
+	:global(::view-transition-old(*)),
+	:global(::view-transition-new(*)) {
+		animation-duration: 0.25s;
+	}
+
+	@media (max-width: 1000px) {
+		.grid {
+			gap: 56px 20px;
+		}
+	}
+
+	@media (max-width: 640px) {
+		.content {
+			padding-inline: calc(20 * var(--u));
+		}
+
+		.filters {
+			gap: 0 22px;
+			font-size: 13px;
+		}
+
+		.filters a {
+			padding: 14px 0;
+		}
+
+		.grid {
+			grid-template-columns: minmax(0, 1fr);
+			gap: 44px;
+			padding-top: 32px;
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.filters a::after,
+		.filters a[aria-current]::after {
+			transition: none;
+		}
+	}
+</style>
+
+<script>
+	const STORE = 'work-gallery';
+	const links = [...document.querySelectorAll<HTMLAnchorElement>('.filters a')];
+	const cards = [...document.querySelectorAll<HTMLAnchorElement>('.grid .card')];
+	const empty = document.querySelector<HTMLElement>('.grid .empty')!;
+	const ids = links.map((link) => link.dataset.filter!);
+	// Addresses from the earlier version of this page still land on the right filter.
+	const renamed: Record<string, string> = {
+		animation: 'motion-animation',
+		motion: 'motion-animation',
+		'ai-video-design': 'motion-animation',
+		direction: 'motion-animation',
+		'art-direction': 'motion-animation',
+		'ai-image-making': 'motion-animation',
+		'web-design': 'digital-design',
+	};
+	const calm = matchMedia('(prefers-reduced-motion: reduce)');
+	let current = 'all';
+
+	function layout(filter: string) {
+		const shown = cards.filter((card) => filter === 'all' || card.dataset.category === filter);
+		cards.forEach((card) => (card.hidden = !shown.includes(card)));
+		empty.hidden = shown.length > 0;
+		links.forEach((link) => {
+			if (link.dataset.filter === filter) link.setAttribute('aria-current', 'true');
+			else link.removeAttribute('aria-current');
+		});
+		current = filter;
+	}
+
+	function choose(filter: string, animate: boolean) {
+		if (!ids.includes(filter)) filter = 'all';
+		if (filter === current) return;
+		if (animate && document.startViewTransition && !calm.matches) document.startViewTransition(() => layout(filter));
+		else layout(filter);
+	}
+
+	links.forEach((link) => {
+		link.addEventListener('click', (event) => {
+			if (event.metaKey || event.ctrlKey || event.shiftKey) return;
+			event.preventDefault();
+			const filter = link.dataset.filter!;
+			history.replaceState(null, '', filter === 'all' ? location.pathname : `#${filter}`);
+			choose(filter, true);
+		});
+	});
+
+	// Remember the filter and the scroll, to come back to the same place from a project.
+	const remember = () => sessionStorage.setItem(STORE, JSON.stringify({ filter: current, y: scrollY }));
+	cards.forEach((card) => card.addEventListener('click', remember));
+	addEventListener('pagehide', remember);
+
+	const hash = location.hash.slice(1);
+	const from = document.referrer ? new URL(document.referrer) : null;
+	const fromProject = from?.origin === location.origin && /^\/work\/[^/]+\/?$/.test(from.pathname);
+	const saved = JSON.parse(sessionStorage.getItem(STORE) ?? 'null');
+	if (hash) {
+		choose(renamed[hash] ?? hash, false);
+	} else if (fromProject && saved) {
+		choose(saved.filter, false);
+		if (saved.filter !== 'all') history.replaceState(null, '', `#${saved.filter}`);
+		history.scrollRestoration = 'manual';
+		requestAnimationFrame(() => scrollTo(0, saved.y));
+	}
+
+	// The hover previews: a muted loop over the picture, only with a mouse.
+	const mouse = matchMedia('(hover: hover) and (pointer: fine)');
+	cards.forEach((card) => {
+		const video = card.querySelector('video');
+		if (!video) return;
+		const start = Number(video.dataset.start ?? 0);
+		let wanted = false;
+		card.addEventListener('pointerenter', () => {
+			if (!mouse.matches) return;
+			wanted = true;
+			if (!video.src) {
+				video.src = video.dataset.src!;
+				video.currentTime = start;
+			}
+			video.play().then(
+				() => wanted && video.classList.add('playing'),
+				() => {},
+			);
+		});
+		card.addEventListener('pointerleave', () => {
+			wanted = false;
+			video.classList.remove('playing');
+			video.pause();
+			setTimeout(() => !wanted && (video.currentTime = start), 300);
+		});
+	});
+</script>

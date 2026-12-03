@@ -1,0 +1,154 @@
+---
+/**
+ * The information under a project's media: the description on the left (about 65%), and
+ * the project facts on the right (about 35%). One column on a phone.
+ */
+
+interface Props {
+	paragraphs: string[];
+	info?: { label: string; value: string }[];
+	/** The live site, for the "Visit website" link. */
+	url?: string;
+}
+
+const { paragraphs, info = [], url } = Astro.props;
+const preview = import.meta.env.DEV;
+---
+
+<div class="details">
+	<div class="description">
+		{paragraphs.map((p) => <p dir="auto">{p}</p>)}
+		{paragraphs.length === 0 && preview && <div class="slot">Text goes here</div>}
+		{
+			url && (
+				<a class="visit" href={url} target="_blank" rel="noopener noreferrer">
+					Visit website
+					<svg viewBox="0 0 16 16" aria-hidden="true">
+						<path d="M3 13L13 3M5 3H13V11" />
+					</svg>
+				</a>
+			)
+		}
+	</div>
+	{
+		info.length > 0 && (
+			<dl class="facts">
+				{info.map(({ label, value }) => (
+					<div>
+						<dt>{label}</dt>
+						<dd>{value}</dd>
+					</div>
+				))}
+			</dl>
+		)
+	}
+</div>
+
+<style>
+	.details {
+		display: grid;
+		grid-template-columns: minmax(0, 65fr) minmax(0, 35fr);
+		column-gap: clamp(32px, 5vw, 88px);
+		margin-top: 48px;
+		padding-top: 32px;
+		border-top: 1px solid #262626;
+		font-family: 'Outfit', sans-serif;
+	}
+
+	.description {
+		max-width: 40em;
+		color: #f0ede8;
+		font-size: 17px;
+		font-weight: 400;
+		line-height: 1.55;
+	}
+
+	.description p {
+		margin: 0;
+	}
+
+	.description p + p {
+		margin-top: 1em;
+	}
+
+	.visit {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.6em;
+		margin-top: 28px;
+		padding-bottom: 4px;
+		border-bottom: 1px solid currentColor;
+		color: var(--red);
+		font-size: 14px;
+		font-weight: 500;
+		letter-spacing: 0.08em;
+		line-height: 1;
+		text-decoration: none;
+		text-transform: uppercase;
+	}
+
+	.visit:hover {
+		color: #f0ede8;
+	}
+
+	.visit:focus-visible {
+		outline: 2px solid var(--red);
+		outline-offset: 6px;
+	}
+
+	.visit svg {
+		width: 0.9em;
+		fill: none;
+		stroke: currentColor;
+		stroke-width: 2;
+		stroke-linecap: round;
+		stroke-linejoin: round;
+	}
+
+	.facts {
+		display: grid;
+		gap: 22px;
+		align-content: start;
+		margin: 0;
+	}
+
+	dt {
+		color: #999;
+		font-size: 11px;
+		font-weight: 500;
+		letter-spacing: 0.08em;
+		line-height: 1.4;
+		text-transform: uppercase;
+	}
+
+	dd {
+		margin: 5px 0 0;
+		color: #f0ede8;
+		font-size: 14px;
+		font-weight: 400;
+		line-height: 1.45;
+	}
+
+	/* Only in local preview, to mark where the text will go. */
+	.slot {
+		display: grid;
+		place-items: center;
+		min-height: 8em;
+		border: 1px dashed #444;
+		color: #999;
+	}
+
+	@media (max-width: 640px) {
+		.details {
+			grid-template-columns: minmax(0, 1fr);
+			row-gap: 40px;
+			margin-top: 36px;
+			padding-top: 28px;
+		}
+
+		.facts {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+			gap: 22px 20px;
+		}
+	}
+</style>

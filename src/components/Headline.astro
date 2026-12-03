@@ -1,0 +1,149 @@
+---
+/**
+ * The headline, as live SVG text. The "soften" filter first thins the letters a
+ * little, to open the narrow cuts in S, E and G, then rounds their outer corners.
+ * On hover, a brighter copy of the letters shows through a soft circle at the cursor.
+ * Also defines the #ink pattern that the stars are filled with.
+ */
+import ink from '../assets/textures/ink.webp';
+
+interface Props {
+	lines: string[];
+}
+
+const { lines } = Astro.props;
+const lineHeight = 55.4;
+const viewBox = `0 0 340 ${lines.length * lineHeight}`;
+---
+
+<h1>
+	<svg
+		class="letters"
+		viewBox={viewBox}
+		role="img"
+		aria-label={lines.join(' ')}
+	>
+		<defs>
+			<pattern id="ink" width="160" height="160" patternUnits="userSpaceOnUse">
+				<rect width="160" height="160" fill="#f53d43"></rect>
+				<image href={ink.src} width="160" height="160"></image>
+			</pattern>
+			<filter
+				id="soften"
+				x="-5%"
+				y="-5%"
+				width="110%"
+				height="110%"
+				color-interpolation-filters="sRGB"
+			>
+				<feGaussianBlur in="SourceAlpha" stdDeviation="0.45"></feGaussianBlur>
+				<feComponentTransfer result="thin">
+					<feFuncA type="linear" slope="8" intercept="-5.9"></feFuncA>
+				</feComponentTransfer>
+				<feGaussianBlur in="thin" stdDeviation="1.2"></feGaussianBlur>
+				<feComponentTransfer result="round">
+					<feFuncA type="linear" slope="6" intercept="-2.5"></feFuncA>
+				</feComponentTransfer>
+				<feComposite in="thin" in2="round" operator="in" result="shape"></feComposite>
+				<feComposite in="SourceGraphic" in2="shape" operator="in"></feComposite>
+			</filter>
+		</defs>
+		<g fill="url(#ink)" filter="url(#soften)">
+			<g id="letters">
+				{lines.map((line, i) => <text x="0" y={46.6 + i * lineHeight}>{line.toUpperCase()}</text>)}
+			</g>
+		</g>
+	</svg>
+	<span class="spotlight" aria-hidden="true">
+		<svg viewBox={viewBox}>
+			<g fill="#ff8580" filter="url(#soften)">
+				<use href="#letters"></use>
+			</g>
+		</svg>
+	</span>
+</h1>
+
+<style>
+	h1 {
+		position: absolute;
+		left: calc(58.7 * var(--u));
+		top: calc(84.6 * var(--u));
+		width: calc(340 * var(--u));
+		margin: 0;
+	}
+
+	svg {
+		width: 100%;
+		overflow: visible;
+	}
+
+	.letters {
+		/* Tighter than the stars' glow, so it doesn't fill the gaps inside the letters. */
+		filter: drop-shadow(0 0 calc(0.8 * var(--u)) rgb(245 61 67 / 0.22))
+			drop-shadow(0 0 calc(7 * var(--u)) rgb(245 61 67 / 0.34));
+	}
+
+	text {
+		font-family: var(--font-display);
+		font-size: 46.6px;
+		letter-spacing: 1.2px;
+	}
+
+	/* Reaches past the letters so their glow isn't cut off at the edges. */
+	.spotlight {
+		--reach: calc(30 * var(--u));
+		position: absolute;
+		inset: calc(-1 * var(--reach));
+		display: none;
+		padding: var(--reach);
+		pointer-events: none;
+		opacity: 0;
+		transition: opacity 0.5s;
+		-webkit-mask-image: radial-gradient(
+			circle calc(85 * var(--u)) at var(--cursor-x, 50%) var(--cursor-y, 50%),
+			#000 10%,
+			transparent
+		);
+		mask-image: radial-gradient(
+			circle calc(85 * var(--u)) at var(--cursor-x, 50%) var(--cursor-y, 50%),
+			#000 10%,
+			transparent
+		);
+	}
+
+	.spotlight svg {
+		filter: drop-shadow(0 0 calc(2 * var(--u)) rgb(255 90 85 / 0.8))
+			drop-shadow(0 0 calc(9 * var(--u)) rgb(255 61 67 / 0.9));
+	}
+
+	@media (hover: hover) {
+		.spotlight {
+			display: block;
+		}
+
+		h1:hover .spotlight {
+			opacity: 1;
+			transition-duration: 0.2s;
+		}
+	}
+
+	@media (max-width: 640px) {
+		h1 {
+			position: relative;
+			left: auto;
+			top: auto;
+		}
+	}
+</style>
+
+<script>
+	const headline = document.querySelector('h1');
+	const spotlight = headline?.querySelector<HTMLElement>('.spotlight');
+
+	headline?.addEventListener('pointermove', (event) => {
+		if (!spotlight || event.pointerType === 'touch') return;
+		const { left, top } = spotlight.getBoundingClientRect();
+		spotlight.style.setProperty('--cursor-x', `${event.clientX - left}px`);
+		spotlight.style.setProperty('--cursor-y', `${event.clientY - top}px`);
+	});
+</script>

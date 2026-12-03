@@ -1,0 +1,56 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Contact from '../components/Contact.astro';
+import Headline from '../components/Headline.astro';
+import Star from '../components/Star.astro';
+import { contact, name } from '../data/site';
+import { heroStar } from '../utils/star';
+---
+
+<BaseLayout title={`Let’s talk – ${name}`}>
+	<main class="page quiet">
+		<div class="canvas">
+			<Headline lines={['Let’s', 'talk']} />
+			<div class="links">
+				<Contact items={contact} />
+			</div>
+			<Star points={heroStar} class="hero float" />
+		</div>
+	</main>
+</BaseLayout>
+
+<style>
+	/* The same arrangement as the home page, with the links under the headline. */
+	.canvas {
+		position: relative;
+		height: calc(480 * var(--u));
+		margin-top: calc(-75 * var(--u));
+	}
+
+	.links {
+		position: absolute;
+		left: calc(59 * var(--u));
+		top: calc(212 * var(--u));
+		width: max(300px, calc(300 * var(--u)));
+	}
+
+	@media (max-width: 640px) {
+		.canvas {
+			display: grid;
+			gap: calc(24 * var(--u));
+			height: auto;
+			margin-top: 0;
+			padding: calc(6 * var(--u)) calc(20 * var(--u)) calc(40 * var(--u));
+		}
+
+		.links {
+			position: static;
+			width: auto;
+		}
+
+		.canvas :global(.hero) {
+			--mobile-width: 62%;
+			justify-self: end;
+		}
+	}
+</style>

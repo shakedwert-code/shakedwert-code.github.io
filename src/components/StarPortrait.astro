@@ -1,0 +1,62 @@
+---
+/**
+ * The portrait in the big star. The star cuts off the lower body, while everything
+ * above its arms is free to come out of the top. Uses the #ink pattern from Headline.astro.
+ */
+import { getImage } from 'astro:assets';
+import portrait from '../assets/about/shaked.webp';
+import { heroStar, roundedStar } from '../utils/star';
+
+interface Props {
+	alt: string;
+	class?: string;
+}
+
+const { alt, class: className } = Astro.props;
+const star = roundedStar(heroStar, 5);
+const image = await getImage({ src: portrait, format: 'webp', quality: 88 });
+
+// All in star units. The photo is placed so the sleeves just fit between the star's arms.
+const scale = 0.32;
+const x = 51;
+const y = -73;
+const width = portrait.width * scale;
+const height = portrait.height * scale;
+const armLine = 165;
+const headroom = 84;
+---
+
+<svg
+	class:list={['portrait', className]}
+	viewBox={`0 ${-headroom} ${star.w} ${star.h + headroom}`}
+	role="img"
+	aria-label={alt}
+>
+	<clipPath id="out-of-star">
+		<path d={star.path}></path>
+		<rect x={-star.w} y={-star.h} width={star.w * 3} height={star.h + armLine}></rect>
+	</clipPath>
+	<path class="star" d={star.path} fill="url(#ink)"></path>
+	<g class="person">
+		<g clip-path="url(#out-of-star)">
+			<image href={image.src} x={x} y={y} width={width} height={height}></image>
+		</g>
+	</g>
+</svg>
+
+<style>
+	.portrait {
+		width: 100%;
+		height: auto;
+		overflow: visible;
+	}
+
+	.star {
+		filter: drop-shadow(0 0 2px rgb(245 61 67 / 0.45)) drop-shadow(0 0 8px rgb(245 61 67 / 0.4));
+	}
+
+	/* Separates the dark hair from the dark page. */
+	.person {
+		filter: drop-shadow(0 0 1px rgb(245 61 67 / 0.9)) drop-shadow(0 0 6px rgb(245 61 67 / 0.75));
+	}
+</style>

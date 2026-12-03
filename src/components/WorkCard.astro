@@ -1,0 +1,196 @@
+---
+/**
+ * A project in the gallery: its picture, name, definition and year. The whole card
+ * leads to the project page. With a preview, a muted loop plays over the picture on
+ * hover (only with a mouse).
+ */
+import { Image } from 'astro:assets';
+import { yearOf, type Project } from '../data/projects';
+
+interface Props {
+	project: Project;
+	/** Columns of 12 on a computer. On a tablet, anything narrower than all 12 is half. */
+	span: number;
+	/** The first cards load at once; the rest as they come near. */
+	eager?: boolean;
+}
+
+const { project, span, eager = false } = Astro.props;
+const tabletSpan = span === 12 ? 12 : 6;
+const { slug, title, subtitle, thumbnail, preview, category } = project;
+const year = yearOf(project);
+const width = span === 12 ? '(max-width: 640px) 92vw, 86vw' : '(max-width: 640px) 92vw, (max-width: 1000px) 45vw, 52vw';
+---
+
+<a
+	class="card"
+	href={`/work/${slug}/`}
+	data-category={category}
+	style={`--span: ${span}; --span-t: ${tabletSpan}; view-transition-name: card-${slug}`}
+>
+	<div class="thumb">
+		<Image
+			src={thumbnail}
+			alt=""
+			widths={[640, 960, 1440, 2160]}
+			sizes={width}
+			loading={eager ? 'eager' : 'lazy'}
+		/>
+		{
+			preview && (
+				<video
+					data-src={preview.src}
+					data-start={preview.start ?? 0}
+					muted
+					loop
+					playsinline
+					preload="none"
+					disablepictureinpicture
+					aria-hidden="true"
+					tabindex="-1"
+				/>
+			)
+		}
+	</div>
+	<div class="caption">
+		<div>
+			<h2 class="title">{title}</h2>
+			{subtitle && <p class="subtitle">{subtitle}</p>}
+		</div>
+		<span class="side">
+			{year && <span class="year">{year}</span>}
+			<svg class="arrow" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 13L13 3M5 3H13V11"></path></svg>
+		</span>
+	</div>
+</a>
+
+<style>
+	.card {
+		display: block;
+		grid-column: span var(--span);
+		color: #f0ede8;
+		text-decoration: none;
+	}
+
+	.card[hidden] {
+		display: none;
+	}
+
+	.card:focus-visible {
+		outline: 2px solid var(--red);
+		outline-offset: 8px;
+	}
+
+	.thumb {
+		position: relative;
+		aspect-ratio: 16 / 9;
+		overflow: hidden;
+		background: #1b1b1b;
+	}
+
+	.thumb :global(img),
+	video {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+		object-position: top;
+	}
+
+	.thumb :global(img) {
+		transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+	}
+
+	video {
+		opacity: 0;
+		transition: opacity 0.3s;
+	}
+
+	video.playing {
+		opacity: 1;
+	}
+
+	.caption {
+		display: flex;
+		align-items: start;
+		justify-content: space-between;
+		gap: 16px;
+		padding-top: 18px;
+		font-family: 'Outfit', sans-serif;
+	}
+
+	.title {
+		margin: 0;
+		font-size: clamp(22px, 1.8vw, 28px);
+		font-weight: 500;
+		line-height: 1.2;
+	}
+
+	.subtitle {
+		margin: 4px 0 0;
+		color: #999;
+		font-size: 17px;
+		font-weight: 400;
+		line-height: 1.35;
+	}
+
+	.side {
+		display: flex;
+		flex: none;
+		align-items: center;
+		gap: 14px;
+		padding-top: 0.5em;
+		color: #999;
+		font-size: 13px;
+		font-weight: 500;
+		line-height: 1;
+	}
+
+	.arrow {
+		width: 13px;
+		fill: none;
+		stroke: currentColor;
+		stroke-width: 1.8;
+		stroke-linecap: round;
+		stroke-linejoin: round;
+		transition:
+			transform 0.3s ease-out,
+			color 0.2s;
+	}
+
+	@media (hover: hover) {
+		.card:hover .thumb :global(img) {
+			transform: scale(1.015);
+		}
+
+		.card:hover .arrow {
+			color: var(--red);
+			transform: translate(2px, -2px);
+		}
+	}
+
+	@media (max-width: 1000px) {
+		.card {
+			grid-column: span var(--span-t);
+		}
+	}
+
+	@media (max-width: 640px) {
+		.card {
+			grid-column: auto;
+		}
+
+		.subtitle {
+			font-size: 16px;
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.thumb :global(img),
+		.arrow,
+		video {
+			transition: none;
+		}
+	}
+</style>
