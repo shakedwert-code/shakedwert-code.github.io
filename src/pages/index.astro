@@ -56,11 +56,47 @@ const headline = [
 </BaseLayout>
 
 <style>
+	/* The star, 30% smaller than in the mockup, sits low enough that the bottom of the window
+	   cuts off its lowest point, a hint that there is more below. The hero is as tall as it
+	   needs to be for that, and never shorter than the mockup. */
 	.canvas {
+		--bar: calc(12px + 3.7 * clamp(17px, 1.21vw, 26px));
+		--star-h: calc(256 * var(--u));
+		--star-top: max(calc(120 * var(--u)), calc(100svh - var(--bar) + 45 * var(--u) - 0.8 * var(--star-h)));
 		position: relative;
-		height: calc(450 * var(--u));
+		height: max(calc(450 * var(--u)), calc(var(--star-top) + var(--star-h) + 70 * var(--u)));
 		/* The mockup's top space now holds the top bar. */
 		margin-top: calc(-45 * var(--u));
+	}
+
+	.canvas :global(.hero) {
+		left: calc(521.5 * var(--u));
+		top: var(--star-top);
+		width: calc(208 * var(--u));
+	}
+
+	/* Scrolling down, it grows back to the mockup's size. Only where the browser ties
+	   animation to scrolling; elsewhere it simply stays a little smaller. */
+	@supports (animation-timeline: scroll()) {
+		@media (prefers-reduced-motion: no-preference) {
+			.canvas :global(.hero) {
+				animation:
+					float 3.5s ease-in-out infinite alternate,
+					star-grows linear both;
+				animation-timeline: auto, scroll(root);
+				animation-range: normal, 0 70vh;
+			}
+		}
+	}
+
+	@keyframes star-grows {
+		from {
+			scale: 1;
+		}
+
+		to {
+			scale: 1.43;
+		}
 	}
 
 	/* Right under the line, then the cards. */
@@ -129,6 +165,10 @@ const headline = [
 		.canvas :global(.hero) {
 			--mobile-width: 62%;
 			justify-self: end;
+			left: auto;
+			top: auto;
+			width: var(--mobile-width);
+			animation: float 3.5s ease-in-out infinite alternate;
 		}
 
 		#work :global(.body) {
