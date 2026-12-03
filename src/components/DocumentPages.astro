@@ -18,7 +18,7 @@ const { pages, eager = false } = Astro.props;
 <div class="pages">
 	{
 		pages.map(({ src, alt }) => (
-			<a href={src.src} target="_blank" rel="noopener" aria-label={`${alt} (opens full size)`}>
+			<a class="grow" href={src.src} target="_blank" rel="noopener" aria-label={`${alt} (opens full size)`}>
 				<Image
 					src={src}
 					alt={alt}

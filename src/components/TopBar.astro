@@ -1,16 +1,20 @@
 ---
 /**
- * The name, which leads home, and the main links. On smaller screens the links move
- * into a full-screen menu, opened from the button at the top right.
+ * The name, which leads home, and the main links. On a computer the links lead to each
+ * part's place on the home page. On smaller screens they move into a full-screen menu,
+ * opened from the button at the top right, and lead to each part's own page.
  */
 import { name } from '../data/site';
 
 interface Props {
-	items: { label: string; href: string }[];
+	items: { label: string; href: string; section: string }[];
 }
 
 const { items } = Astro.props;
 const path = Astro.url.pathname.replace(/\/?$/, '/');
+// Marked while on the part's own page, or one of its projects.
+const current = (href: string) =>
+	href === path ? 'page' : href !== '/' && path.startsWith(href) ? 'true' : undefined;
 ---
 
 <header>
@@ -19,9 +23,9 @@ const path = Astro.url.pathname.replace(/\/?$/, '/');
 	<nav class="bar" aria-label="Main">
 		<ul>
 			{
-				items.map(({ label, href }) => (
+				items.map(({ label, href, section }) => (
 					<li>
-						<a class="ink-text" href={href} aria-current={href === path ? 'page' : href !== '/' && path.startsWith(href) ? 'true' : undefined}>
+						<a class="ink-text" href={`/#${section}`} aria-current={current(href)}>
 							{label}
 						</a>
 					</li>
@@ -48,7 +52,7 @@ const path = Astro.url.pathname.replace(/\/?$/, '/');
 			{
 				items.map(({ label, href }) => (
 					<li>
-						<a class="ink-text" href={href} aria-current={href === path ? 'page' : href !== '/' && path.startsWith(href) ? 'true' : undefined}>
+						<a class="ink-text" href={href} aria-current={current(href)}>
 							{label}
 						</a>
 					</li>
@@ -64,8 +68,6 @@ const path = Astro.url.pathname.replace(/\/?$/, '/');
 	header {
 		--side: calc(59 / 842 * 100vw);
 		--top: 12px;
-		position: relative;
-		z-index: 1;
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
@@ -73,6 +75,20 @@ const path = Astro.url.pathname.replace(/\/?$/, '/');
 		padding: var(--top) var(--side) 0;
 		/* Its own layer in page changes, so it stays still while the page fades. */
 		view-transition-name: top-bar;
+		/* It stays at the top while the page scrolls, on a dark band once there is
+		   something under it. */
+		position: sticky;
+		top: 0;
+		z-index: 10;
+		border-bottom: 1px solid transparent;
+		transition:
+			background-color 0.3s,
+			border-color 0.3s;
+	}
+
+	header.scrolled {
+		border-bottom-color: #262626;
+		background-color: rgb(21 21 21 / 0.94);
 	}
 
 	.name,
@@ -198,6 +214,12 @@ const path = Astro.url.pathname.replace(/\/?$/, '/');
 </style>
 
 <script>
+	// The band behind the bar shows once the page has moved under it.
+	const header = document.querySelector('header')!;
+	const band = () => header.classList.toggle('scrolled', scrollY > 4);
+	band();
+	addEventListener('scroll', band, { passive: true });
+
 	// Close the menu, so it isn't still open when coming back to the page.
 	const menu = document.getElementById('menu');
 	menu?.querySelectorAll('a').forEach((link) => {

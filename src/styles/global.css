@@ -22,6 +22,35 @@ html {
 	scrollbar-gutter: stable;
 }
 
+/* Pictures and cards grow a touch as they come up the screen, for a little movement while
+   scrolling. Only where the browser ties animation to scrolling, and not with reduced motion. */
+@keyframes grow {
+	from {
+		scale: 0.95;
+	}
+
+	to {
+		scale: 1;
+	}
+}
+
+@supports (animation-timeline: view()) {
+	@media (prefers-reduced-motion: no-preference) {
+		.grow {
+			animation: grow linear both;
+			animation-timeline: view();
+			animation-range: entry 0% cover 35%;
+		}
+	}
+}
+
+/* From the top bar to a part of the home page, a glide rather than a jump. */
+@media (prefers-reduced-motion: no-preference) {
+	html {
+		scroll-behavior: smooth;
+	}
+}
+
 /* Going from page to page, the new page fades in while the top bar stays put. */
 @view-transition {
 	navigation: auto;

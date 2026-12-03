@@ -1,11 +1,9 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import PageIntro from '../../components/PageIntro.astro';
-import WorkCard from '../../components/WorkCard.astro';
-import { columnsFor, filters, gallery, ordered } from '../../data/projects';
+import WorkGrid from '../../components/WorkGrid.astro';
+import { filters } from '../../data/projects';
 import { name } from '../../data/site';
-
-const spans = gallery.map(({ size }) => columnsFor[size]);
 ---
 
 <BaseLayout title={`Work – ${name}`} description={`Selected work by ${name}: motion and animation, branding and digital design.`}>
@@ -25,18 +23,7 @@ const spans = gallery.map(({ size }) => columnsFor[size]);
 					))
 				}
 			</nav>
-			<div class="grid">
-				{
-					ordered.map((project, i) => (
-						<WorkCard
-							project={project}
-							span={spans[i]}
-							eager={i < 3}
-						/>
-					))
-				}
-				<p class="empty" hidden>Coming soon</p>
-			</div>
+			<WorkGrid />
 		</div>
 	</main>
 </BaseLayout>
@@ -97,28 +84,6 @@ const spans = gallery.map(({ size }) => columnsFor[size]);
 		transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
 	}
 
-	/* 12 columns. Each card spans the columns set in the gallery settings; a filter only
-	   hides cards, so the rest keep their size. */
-	.grid {
-		display: grid;
-		grid-template-columns: repeat(12, minmax(0, 1fr));
-		align-items: start;
-		gap: 80px 24px;
-		padding-top: 48px;
-	}
-
-	.empty {
-		grid-column: 1 / -1;
-		margin: 0;
-		color: #999;
-		font-size: 17px;
-		font-weight: 400;
-	}
-
-	.empty[hidden] {
-		display: none;
-	}
-
 	/* A filter change moves the cards to their new places, quickly and quietly. */
 	:global(::view-transition-group(*)) {
 		animation-duration: 0.35s;
@@ -128,12 +93,6 @@ const spans = gallery.map(({ size }) => columnsFor[size]);
 	:global(::view-transition-old(*)),
 	:global(::view-transition-new(*)) {
 		animation-duration: 0.25s;
-	}
-
-	@media (max-width: 1000px) {
-		.grid {
-			gap: 56px 20px;
-		}
 	}
 
 	@media (max-width: 640px) {
@@ -148,12 +107,6 @@ const spans = gallery.map(({ size }) => columnsFor[size]);
 
 		.filters a {
 			padding: 14px 0;
-		}
-
-		.grid {
-			grid-template-columns: minmax(0, 1fr);
-			gap: 44px;
-			padding-top: 32px;
 		}
 	}
 
@@ -227,33 +180,7 @@ const spans = gallery.map(({ size }) => columnsFor[size]);
 		choose(saved.filter, false);
 		if (saved.filter !== 'all') history.replaceState(null, '', `#${saved.filter}`);
 		history.scrollRestoration = 'manual';
-		requestAnimationFrame(() => scrollTo(0, saved.y));
+		requestAnimationFrame(() => scrollTo({ top: saved.y, behavior: 'instant' }));
 	}
 
-	// The hover previews: a muted loop over the picture, only with a mouse.
-	const mouse = matchMedia('(hover: hover) and (pointer: fine)');
-	cards.forEach((card) => {
-		const video = card.querySelector('video');
-		if (!video) return;
-		const start = Number(video.dataset.start ?? 0);
-		let wanted = false;
-		card.addEventListener('pointerenter', () => {
-			if (!mouse.matches) return;
-			wanted = true;
-			if (!video.src) {
-				video.src = video.dataset.src!;
-				video.currentTime = start;
-			}
-			video.play().then(
-				() => wanted && video.classList.add('playing'),
-				() => {},
-			);
-		});
-		card.addEventListener('pointerleave', () => {
-			wanted = false;
-			video.classList.remove('playing');
-			video.pause();
-			setTimeout(() => !wanted && (video.currentTime = start), 300);
-		});
-	});
 </script>

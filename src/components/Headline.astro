@@ -4,25 +4,36 @@
  * little, to open the narrow cuts in S, E and G, then rounds their outer corners.
  * On hover, a brighter copy of the letters shows through a soft circle at the cursor.
  * Also defines the #ink pattern that the stars are filled with.
+ * `stacked` gives the lines to use on a phone instead, for a title too long for one line.
+ * `links` gives each line a page to lead to; lines in a row with the same page are one link.
  */
 import ink from '../assets/textures/ink.webp';
 
 interface Props {
 	lines: string[];
+	stacked?: string[];
+	links?: string[];
 }
 
-const { lines } = Astro.props;
+const { lines, stacked, links } = Astro.props;
+
+// The lines, in runs that share a link (or have none).
+const runs: { href?: string; lines: { text: string; index: number }[] }[] = [];
+lines.forEach((text, index) => {
+	const href = links?.[index];
+	const last = runs.at(-1);
+	if (last && href && last.href === href) last.lines.push({ text, index });
+	else runs.push({ href, lines: [{ text, index }] });
+});
 const lineHeight = 55.4;
-const viewBox = `0 0 340 ${lines.length * lineHeight}`;
+const box = (count: number) => `0 0 340 ${count * lineHeight}`;
+const viewBox = box(lines.length);
+const label = lines.join(' ');
 ---
 
 <h1>
-	<svg
-		class="letters"
-		viewBox={viewBox}
-		role="img"
-		aria-label={lines.join(' ')}
-	>
+	<!-- On its own, so the stars and both versions of the title can use it whichever shows. -->
+	<svg class="defs" width="0" height="0" aria-hidden="true">
 		<defs>
 			<pattern id="ink" width="160" height="160" patternUnits="userSpaceOnUse">
 				<rect width="160" height="160" fill="#f53d43"></rect>
@@ -47,20 +58,107 @@ const viewBox = `0 0 340 ${lines.length * lineHeight}`;
 				<feComposite in="thin" in2="round" operator="in" result="shape"></feComposite>
 				<feComposite in="SourceGraphic" in2="shape" operator="in"></feComposite>
 			</filter>
+			<!-- The same softened letters, lighter and glowing: a linked line under the cursor. -->
+			<filter
+				id="shine"
+				x="-15%"
+				y="-60%"
+				width="130%"
+				height="220%"
+				color-interpolation-filters="sRGB"
+			>
+				<feGaussianBlur in="SourceAlpha" stdDeviation="0.45"></feGaussianBlur>
+				<feComponentTransfer result="thin">
+					<feFuncA type="linear" slope="8" intercept="-5.9"></feFuncA>
+				</feComponentTransfer>
+				<feGaussianBlur in="thin" stdDeviation="1.2"></feGaussianBlur>
+				<feComponentTransfer result="round">
+					<feFuncA type="linear" slope="6" intercept="-2.5"></feFuncA>
+				</feComponentTransfer>
+				<feComposite in="thin" in2="round" operator="in" result="shape"></feComposite>
+				<feComposite in="SourceGraphic" in2="shape" operator="in" result="letters"></feComposite>
+				<feFlood flood-color="#ff8580" flood-opacity="0.35"></feFlood>
+				<feComposite in2="shape" operator="in" result="light"></feComposite>
+				<feFlood flood-color="#ff4a4f"></feFlood>
+				<feComposite in2="shape" operator="in" result="tint"></feComposite>
+				<feGaussianBlur in="tint" stdDeviation="2" result="near"></feGaussianBlur>
+				<feGaussianBlur in="tint" stdDeviation="9" result="far"></feGaussianBlur>
+				<feMerge>
+					<feMergeNode in="far"></feMergeNode>
+					<feMergeNode in="near"></feMergeNode>
+					<feMergeNode in="letters"></feMergeNode>
+					<feMergeNode in="light"></feMergeNode>
+				</feMerge>
+			</filter>
 		</defs>
-		<g fill="url(#ink)" filter="url(#soften)">
-			<g id="letters">
-				{lines.map((line, i) => <text x="0" y={46.6 + i * lineHeight}>{line.toUpperCase()}</text>)}
-			</g>
-		</g>
 	</svg>
-	<span class="spotlight" aria-hidden="true">
-		<svg viewBox={viewBox}>
-			<g fill="#ff8580" filter="url(#soften)">
-				<use href="#letters"></use>
-			</g>
-		</svg>
-	</span>
+	<svg
+		class:list={['letters', { wide: stacked }]}
+		viewBox={viewBox}
+		role={links ? undefined : 'img'}
+		aria-label={links ? undefined : label}
+	>
+		{
+			links ? (
+				<g fill="url(#ink)">
+					{runs.map(({ href, lines: run }) => {
+						const group = (
+							<g class="run" filter="url(#soften)">
+								{run.map(({ text, index }) => (
+									<text x="0" y={46.6 + index * lineHeight}>
+										{text.toUpperCase()}
+									</text>
+								))}
+							</g>
+						);
+						return href ? (
+							<a href={href} aria-label={run.map(({ text }) => text).join(' ')}>
+								{group}
+							</a>
+						) : (
+							group
+						);
+					})}
+				</g>
+			) : (
+				<g fill="url(#ink)" filter="url(#soften)">
+					{lines.map((line, i) => (
+						<text x="0" y={46.6 + i * lineHeight}>
+							{line.toUpperCase()}
+						</text>
+					))}
+				</g>
+			)
+		}
+	</svg>
+	{
+		stacked && (
+			<svg class="letters stacked" viewBox={box(stacked.length)} role="img" aria-label={label}>
+				<g fill="url(#ink)" filter="url(#soften)">
+					{stacked.map((line, i) => (
+						<text x="0" y={46.6 + i * lineHeight}>
+							{line.toUpperCase()}
+						</text>
+					))}
+				</g>
+			</svg>
+		)
+	}
+	{
+		!links && (
+			<span class="spotlight" aria-hidden="true">
+				<svg viewBox={viewBox}>
+					<g fill="#ff8580" filter="url(#soften)">
+						{lines.map((line, i) => (
+							<text x="0" y={46.6 + i * lineHeight}>
+								{line.toUpperCase()}
+							</text>
+						))}
+					</g>
+				</svg>
+			</span>
+		)
+	}
 </h1>
 
 <style>
@@ -77,10 +175,48 @@ const viewBox = `0 0 340 ${lines.length * lineHeight}`;
 		overflow: visible;
 	}
 
+	.defs {
+		position: absolute;
+		width: 0;
+		height: 0;
+	}
+
+	.stacked {
+		display: none;
+	}
+
 	.letters {
 		/* Tighter than the stars' glow, so it doesn't fill the gaps inside the letters. */
 		filter: drop-shadow(0 0 calc(0.8 * var(--u)) rgb(245 61 67 / 0.22))
 			drop-shadow(0 0 calc(7 * var(--u)) rgb(245 61 67 / 0.34));
+	}
+
+	/* A link reacts anywhere on its line, not only on the letters. */
+	a text {
+		pointer-events: bounding-box;
+	}
+
+	/* Under the cursor, only that line grows a touch and glows, so it reads as a link. */
+	.run {
+		transform-box: fill-box;
+		transform-origin: 0 50%;
+		transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+	}
+
+	a:hover .run,
+	a:focus-visible .run {
+		transform: scale(1.05);
+		filter: url(#shine);
+	}
+
+	a:focus-visible {
+		outline: none;
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.run {
+			transition: none;
+		}
 	}
 
 	text {
@@ -132,6 +268,14 @@ const viewBox = `0 0 340 ${lines.length * lineHeight}`;
 			position: relative;
 			left: auto;
 			top: auto;
+		}
+
+		.wide {
+			display: none;
+		}
+
+		.stacked {
+			display: block;
 		}
 	}
 </style>

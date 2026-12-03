@@ -1,48 +1,9 @@
 ---
-/**
- * SHAKS, Shaked's own headwear label. A lookbook rather than a project page: the photos
- * lead, with a short introduction and the label's facts between them.
- */
-import { Image } from 'astro:assets';
+/** SHAKS, Shaked's own headwear label, on a page of its own. */
 import BaseLayout from '../layouts/BaseLayout.astro';
 import PageIntro from '../components/PageIntro.astro';
-import ProjectDetails from '../components/ProjectDetails.astro';
+import ShaksBody from '../components/ShaksBody.astro';
 import { name } from '../data/site';
-import backs from '../assets/shaks/backs.jpg';
-import dog from '../assets/shaks/dog.jpg';
-import duo from '../assets/shaks/duo.jpg';
-import khaki from '../assets/shaks/khaki.jpg';
-import profile from '../assets/shaks/profile.jpg';
-import smile from '../assets/shaks/smile.jpg';
-
-const subtitle = 'Small batches. Designed by me, worn by you.';
-
-const paragraphs = [
-	'Four years ago, I was looking for a specific kind of hat and couldn’t find one I liked. So I decided to make my own.',
-	'What started as a personal project quickly turned into something bigger. I started selling small batches of hats, and word spread naturally.',
-	'Today, I release a small collection roughly once a year, selling mostly through word of mouth. SHAKS remains an independent, small-scale project where I get to turn my own graphic designs into something people actually wear.',
-];
-
-const info = [
-	{ label: 'Discipline', value: 'Graphic Design, Merchandise Design' },
-	{ label: 'Context', value: 'Independent, Self-Initiated Project' },
-	{ label: 'Established', value: '2022' },
-	{ label: 'Status', value: 'Ongoing' },
-	{ label: 'Format', value: 'Limited-Edition Headwear' },
-	{ label: 'Technique', value: 'Embroidery' },
-	{ label: 'Role', value: 'Design, Brand Development & Production' },
-];
-
-// The photos keep their own proportions and colours: nothing is cropped or tinted.
-// All at one size, in a grid of three, with the text and facts below, as on the project pages.
-const photos = [
-	{ src: khaki, alt: 'A woman in a khaki SHAKS bucket hat with an embroidered red cherry-blossom patch' },
-	{ src: backs, alt: 'Two women seen from behind in khaki and blue SHAKS bucket hats, each embroidered with the SHAKS logo' },
-	{ src: duo, alt: 'A woman in a blue SHAKS hat and a man in a charcoal one, both with the cherry-blossom patch' },
-	{ src: dog, alt: 'A woman laughing in a blue SHAKS hat with the cherry-blossom patch, petting a dog' },
-	{ src: profile, alt: 'A woman in a khaki SHAKS hat holding its chin cord, looking over her shoulder' },
-	{ src: smile, alt: 'A man laughing in a charcoal SHAKS bucket hat with a black chin cord' },
-];
 ---
 
 <BaseLayout
@@ -52,24 +13,7 @@ const photos = [
 	<main class="page quiet">
 		<PageIntro title="SHAKS" />
 		<div class="content">
-			<p class="subtitle">{subtitle}</p>
-
-			<div class="photos">
-				{
-					photos.map(({ src, alt }, i) => (
-						<Image
-							src={src}
-							alt={alt}
-							widths={[450, 900]}
-							sizes="(max-width: 1000px) 46vw, 30vw"
-							quality={88}
-							loading={i < 3 ? 'eager' : 'lazy'}
-						/>
-					))
-				}
-			</div>
-
-			<ProjectDetails paragraphs={paragraphs} info={info} />
+			<ShaksBody />
 		</div>
 	</main>
 </BaseLayout>
@@ -81,48 +25,9 @@ const photos = [
 		font-family: 'Outfit', sans-serif;
 	}
 
-	.subtitle {
-		max-width: 22em;
-		margin: 0;
-		color: #f0ede8;
-		font-size: clamp(22px, 1.8vw, 28px);
-		font-weight: 500;
-		line-height: 1.25;
-	}
-
-	.photos {
-		display: grid;
-		grid-template-columns: repeat(3, minmax(0, 1fr));
-		gap: 24px;
-		margin-top: 40px;
-	}
-
-	img {
-		display: block;
-		width: 100%;
-		height: auto;
-	}
-
-	/* Two across: three rows of two. */
-	@media (max-width: 1000px) {
-		.photos {
-			grid-template-columns: repeat(2, minmax(0, 1fr));
-			gap: 16px;
-		}
-	}
-
 	@media (max-width: 640px) {
 		.content {
 			padding-inline: calc(20 * var(--u));
-		}
-
-		.subtitle {
-			font-size: 20px;
-		}
-
-		.photos {
-			gap: 10px;
-			margin-top: 28px;
 		}
 	}
 </style>

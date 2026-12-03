@@ -1,6 +1,5 @@
 ---
-import { Image } from 'astro:assets';
-import portrait from '../assets/about/portrait.webp';
+import AboutBody from '../components/AboutBody.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import PageIntro from '../components/PageIntro.astro';
 import { name } from '../data/site';
@@ -9,227 +8,21 @@ import { name } from '../data/site';
 <BaseLayout title={`About – ${name}`} description={`About ${name}: a designer who loves making things happen. Former military officer and production manager, now in the final year of Visual Communication at Shenkar, specializing in Motion Design.`}>
 	<main class="page quiet">
 		<PageIntro title="About" />
-		<div class="layout">
-			<Image
-				class="photo"
-				src={portrait}
-				alt="Red-toned portrait of Shaked in sunglasses and a quilted jacket, holding a coffee, against a red background"
-				widths={[450, 900]}
-				sizes="(max-width: 640px) 92vw, (max-width: 1000px) 40vw, 330px"
-				loading="eager"
-				decoding="sync"
-			/>
-			<div class="opening">
-				<div class="wide">
-					<p class="lead">Hey! Glad you made it this far.</p>
-					<p>
-						I’m Shaked. I really love red, I’m not a big fan of purple, but if you insist, we’ll
-						find a middle ground.
-					</p>
-					<p>
-						I’m an entity that loves to create. To make things, do pottery, draw, animate, invent,
-						take things apart and put them back together. To me, that’s what it’s all about.
-					</p>
-					<p>
-						I get bored pretty easily, and professionally, that’s probably one of the best things
-						that ever happened to me. It keeps me looking for what’s next, learning new things, and
-						doing things I’ve never done before.
-					</p>
-				</div>
-				<p class="narrow">
-					I love thinking just as much as I love designing. I love weird ideas, questions without
-					obvious answers, and the moment when something that only existed in my head becomes
-					something others can see and feel.
-				</p>
-				<p class="narrow strong">
-					I’m a control freak with an inexplicable attraction to creative chaos.
-				</p>
-			</div>
-			<div class="story">
-			<div class="middle">
-				<p>
-					I wasn’t always a designer. I was a military officer, managed productions and events, and
-					I’m currently in my final year of Visual Communication at Shenkar, specializing in Motion
-					Design. The common thread throughout everything I’ve done is that I love making things
-					happen.
-				</p>
-				<p>
-					I love working with people who are excited about what they do, even if I have no idea
-					what they do.
-				</p>
-			</div>
-			<div class="end">
-				<p>
-					I’m always up for a project that’s special, interesting, or a little out of the ordinary.
-					Whether you’re building a startup, running a fashion brand, making music, or inventing
-					something I don’t even know exists yet, I believe we’ll find a way to make your brand
-					worth stopping the scroll for.
-				</p>
-				<p>
-					And if you have a slightly crazy idea and aren’t quite sure how to bring it to life, <a
-						href="/lets-talk/">get in touch</a
-					> :)
-				</p>
-			</div>
-			</div>
-			<ul class="facts">
-				<li>Visual Communication</li>
-				<li>Motion Design</li>
-				<li>Shenkar</li>
-			</ul>
+		<div class="content">
+			<AboutBody />
 		</div>
 	</main>
 </BaseLayout>
 
 <style>
-	/* Sized in --s, not --u, so it stays small on wide screens: about 1.2px each up to a
-	   1500px window, then growing slowly. Three columns: the opening, the rest of the story
-	   in its place, and a small photo on the right that ends at the page margin. */
-	.layout {
-		--s: max(calc(0.696 * var(--u)), min(1.224px, var(--u)));
-		--w: min(calc(1000 * var(--s)), calc(724 * var(--u)));
-		display: grid;
-		grid-template:
-			'opening story photo' auto
-			'opening story facts' 1fr
-			/ 348fr 320fr 260fr;
-		column-gap: calc(0.036 * var(--w));
-		width: var(--w);
-		margin: 0 0 0 calc(58.7 * var(--u));
-		padding-bottom: calc(50 * var(--s));
-		/* The running text in off-white, left-aligned; the facts in grey. */
-		color: var(--text);
-		font-family: 'Outfit', sans-serif;
-		font-size: 17px;
-		font-weight: 400;
-		line-height: 1.55;
-	}
-
-	.layout p {
-		margin: 0;
-	}
-
-	.layout p + p {
-		margin-top: 0.8em;
-	}
-
-	/* The photo's darkest tone is the page's own colour, so its shadows look see-through. */
-	.photo {
-		grid-area: photo;
-		width: 100%;
-		height: auto;
-		opacity: 0.94;
-	}
-
-	.opening {
-		grid-area: opening;
-	}
-
-	.lead,
-	.strong {
-		font-weight: 500;
-	}
-
-	.lead {
-		font-size: 20px;
-		line-height: 1.3;
-	}
-
-	.layout .narrow {
-		margin-top: 1.5em;
-	}
-
-	.layout .opening .strong {
-		margin-top: 0.8em;
-	}
-
-	.story {
-		grid-area: story;
-	}
-
-	.end {
-		margin-top: 1.5em;
-	}
-
-	.end a {
-		color: var(--red);
-		font-weight: 500;
-		text-decoration: none;
-		transition: color 0.2s;
-	}
-
-	.end a:hover {
-		color: var(--text);
-	}
-
-	.end a:focus-visible {
-		outline: 2px solid var(--red);
-		outline-offset: 4px;
-	}
-
-	/* The facts sit under the photo, ending on the same line as the story. */
-	.facts {
-		grid-area: facts;
-		align-self: end;
-		margin: calc(30 * var(--s)) 0 0;
-		padding: 0;
-		color: var(--muted);
-		font-size: 12px;
-		font-weight: 500;
-		letter-spacing: 0.06em;
-		line-height: 1.9;
-		list-style: none;
-		text-transform: uppercase;
-	}
-
-	/* On a tablet: the opening beside the photo, the story under the opening. */
-	@media (max-width: 1000px) {
-		.layout {
-			grid-template:
-				'opening photo' auto
-				'story facts' auto
-				/ 1fr 0.72fr;
-			row-gap: 2em;
-		}
+	.content {
+		margin-left: calc(58.7 * var(--u));
 	}
 
 	@media (max-width: 640px) {
-		.layout {
-			display: block;
-			width: auto;
+		.content {
 			margin: 0;
 			padding: calc(6 * var(--u)) calc(20 * var(--u)) 40px;
-			font-size: 17px;
-		}
-
-		/* As wide as the text, and cut at the top and bottom to a square
-		   around the face and the cup, so it doesn't fill the whole screen. */
-		.photo {
-			width: 100%;
-			aspect-ratio: 1;
-			object-fit: cover;
-			object-position: 50% 55%;
-		}
-
-		.opening {
-			margin-top: 28px;
-		}
-
-
-		.layout .narrow {
-			margin-top: 0.8em;
-		}
-
-		.layout .opening .strong {
-			margin: 0.8em 0 1.6em;
-		}
-
-		.end {
-			margin-top: 1.6em;
-		}
-
-		.facts {
-			margin: 40px 0 0;
 		}
 	}
 </style>

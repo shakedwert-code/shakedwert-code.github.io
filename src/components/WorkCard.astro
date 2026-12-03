@@ -23,7 +23,7 @@ const width = span === 12 ? '(max-width: 640px) 92vw, 86vw' : '(max-width: 640px
 ---
 
 <a
-	class="card"
+	class="card grow"
 	href={`/work/${slug}/`}
 	data-category={category}
 	style={`--span: ${span}; --span-t: ${tabletSpan}; view-transition-name: card-${slug}`}
@@ -194,3 +194,32 @@ const width = span === 12 ? '(max-width: 640px) 92vw, 86vw' : '(max-width: 640px
 		}
 	}
 </style>
+
+<script>
+	// The hover previews: a muted loop over the picture, only with a mouse.
+	const mouse = matchMedia('(hover: hover) and (pointer: fine)');
+	document.querySelectorAll<HTMLAnchorElement>('a.card').forEach((card) => {
+		const video = card.querySelector('video');
+		if (!video) return;
+		const start = Number(video.dataset.start ?? 0);
+		let wanted = false;
+		card.addEventListener('pointerenter', () => {
+			if (!mouse.matches) return;
+			wanted = true;
+			if (!video.src) {
+				video.src = video.dataset.src!;
+				video.currentTime = start;
+			}
+			video.play().then(
+				() => wanted && video.classList.add('playing'),
+				() => {},
+			);
+		});
+		card.addEventListener('pointerleave', () => {
+			wanted = false;
+			video.classList.remove('playing');
+			video.pause();
+			setTimeout(() => !wanted && (video.currentTime = start), 300);
+		});
+	});
+</script>

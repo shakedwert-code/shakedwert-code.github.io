@@ -1,18 +1,57 @@
 ---
+import AboutBody from '../components/AboutBody.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
+import Contact from '../components/Contact.astro';
 import Headline from '../components/Headline.astro';
+import PlaygroundCards from '../components/PlaygroundCards.astro';
+import Section from '../components/Section.astro';
+import ShaksBody from '../components/ShaksBody.astro';
 import Star from '../components/Star.astro';
+import WorkGrid from '../components/WorkGrid.astro';
+import { contact } from '../data/site';
 import { heroStar } from '../utils/star';
 
-const headline = ['I design.', 'I direct.', 'I create.', 'I make', 'things', 'move.'];
+// Each line leads to the work it speaks of.
+const headline = [
+	{ text: 'I design.', href: '/work/#branding' },
+	{ text: 'I direct.', href: '/work/maze-9/' },
+	{ text: 'I create.', href: '/playground/' },
+	{ text: 'I make', href: '/work/#motion-animation' },
+	{ text: 'things', href: '/work/#motion-animation' },
+	{ text: 'move.', href: '/work/#motion-animation' },
+];
 ---
 
 <BaseLayout>
 	<main class="page">
 		<div class="canvas">
-			<Headline lines={headline} />
+			<Headline lines={headline.map(({ text }) => text)} links={headline.map(({ href }) => href)} />
 			<Star points={heroStar} class="hero float" />
 		</div>
+
+		<!-- Further down, every part of the site in the top bar's order. On a phone, only the
+		     work: the rest are their own pages there. -->
+		<Section id="work" title="Work">
+			<a class="all" href="/work/">
+				All work
+				<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8H13M9 4L13 8L9 12"></path></svg>
+			</a>
+			<WorkGrid eager={false} />
+		</Section>
+		<Section id="shaks" title="SHAKS" wideOnly>
+			<ShaksBody eager={false} />
+		</Section>
+		<Section id="playground" title="AI Playground" wideOnly>
+			<PlaygroundCards />
+		</Section>
+		<Section id="about" title="About" wideOnly>
+			<AboutBody eager={false} />
+		</Section>
+		<Section id="lets-talk" title="Let’s talk" wideOnly>
+			<div class="contact">
+				<Contact items={contact} />
+			</div>
+		</Section>
 	</main>
 </BaseLayout>
 
@@ -22,6 +61,60 @@ const headline = ['I design.', 'I direct.', 'I create.', 'I make', 'things', 'mo
 		height: calc(450 * var(--u));
 		/* The mockup's top space now holds the top bar. */
 		margin-top: calc(-45 * var(--u));
+	}
+
+	/* Right under the line, then the cards. */
+	#work :global(.body) {
+		padding-top: 22px;
+	}
+
+	#work :global(.grid) {
+		padding-top: 40px;
+	}
+
+	/* To the Work page, with its filters. */
+	.all {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.6em;
+		padding-bottom: 4px;
+		border-bottom: 1px solid currentColor;
+		color: var(--red);
+		font-size: 14px;
+		font-weight: 500;
+		letter-spacing: 0.08em;
+		line-height: 1;
+		text-decoration: none;
+		text-transform: uppercase;
+		transition: color 0.2s;
+	}
+
+	.all:hover {
+		color: #f0ede8;
+	}
+
+	.all:focus-visible {
+		outline: 2px solid var(--red);
+		outline-offset: 6px;
+	}
+
+	.all svg {
+		width: 1em;
+		fill: none;
+		stroke: currentColor;
+		stroke-width: 1.8;
+		stroke-linecap: round;
+		stroke-linejoin: round;
+		transition: transform 0.3s ease-out;
+	}
+
+	.all:hover svg {
+		transform: translateX(3px);
+	}
+
+	.contact {
+		width: max(300px, calc(300 * var(--u)));
+		padding-bottom: calc(40 * var(--u));
 	}
 
 	@media (max-width: 640px) {
@@ -36,6 +129,14 @@ const headline = ['I design.', 'I direct.', 'I create.', 'I make', 'things', 'mo
 		.canvas :global(.hero) {
 			--mobile-width: 62%;
 			justify-self: end;
+		}
+
+		#work :global(.body) {
+			padding-top: 18px;
+		}
+
+		#work :global(.grid) {
+			padding-top: 28px;
 		}
 	}
 </style>

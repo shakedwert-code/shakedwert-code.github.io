@@ -1,0 +1,67 @@
+---
+/**
+ * One part of the home page, under the headline: a small red name on a thin line, like a
+ * link in the top bar, then its content. The top bar's links on a computer lead here.
+ */
+interface Props {
+	id: string;
+	title: string;
+	/** Shown on a computer only; on a phone the part is its own page. */
+	wideOnly?: boolean;
+}
+
+const { id, title, wideOnly = false } = Astro.props;
+---
+
+<section id={id} class:list={['section', { 'wide-only': wideOnly }]} aria-labelledby={`${id}-title`}>
+	<div class="label"><h2 id={`${id}-title`} class="ink-text">{title}</h2></div>
+	<div class="body">
+		<slot />
+	</div>
+</section>
+
+<style>
+	.section {
+		padding: calc(40 * var(--u)) calc(59 * var(--u)) calc(50 * var(--u));
+		color: #f0ede8;
+		font-family: 'Outfit', sans-serif;
+		/* Arriving from the top bar, the name sits just under the bar. */
+		scroll-margin-top: calc(12px + 3.7 * clamp(17px, 1.21vw, 26px));
+	}
+
+	.label {
+		padding-bottom: 18px;
+		border-bottom: 1px solid #262626;
+	}
+
+	h2 {
+		margin: 0;
+		font-size: clamp(17px, 1.21vw, 26px);
+		line-height: 1;
+	}
+
+	.body {
+		padding-top: 48px;
+	}
+
+	/* Same width as the top bar's switch to the menu button. */
+	@media (max-width: 1080px) {
+		.wide-only {
+			display: none;
+		}
+	}
+
+	@media (max-width: 640px) {
+		.section {
+			padding: 24px calc(20 * var(--u)) 48px;
+		}
+
+		.label {
+			padding-bottom: 14px;
+		}
+
+		.body {
+			padding-top: 32px;
+		}
+	}
+</style>

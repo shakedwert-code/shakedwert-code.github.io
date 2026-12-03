@@ -4,13 +4,15 @@ import Headline from './Headline.astro';
 
 interface Props {
 	title: string;
+	/** The title's lines on a phone, if it is too long for one. */
+	stacked?: string[];
 }
 
-const { title } = Astro.props;
+const { title, stacked } = Astro.props;
 ---
 
 <div class="intro">
-	<Headline lines={[title]} />
+	<Headline lines={[title]} stacked={stacked} />
 </div>
 
 <style>

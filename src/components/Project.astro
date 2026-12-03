@@ -41,7 +41,7 @@ const columns = count === 4 ? 2 : Math.min(count, 3);
 	</header>
 	{
 		count > 0 && (
-			<div class="media videos" style={`--columns: ${columns}`}>
+			<div class="media videos grow" style={`--columns: ${columns}`}>
 				{videos.map((video) => (
 					<Video {...video} title={title} />
 				))}
@@ -50,7 +50,7 @@ const columns = count === 4 ? 2 : Math.min(count, 3);
 	}
 	{
 		pages.length > 0 && (
-			<div class="media">
+			<div class="media grow">
 				<DocumentPages pages={pages.slice(0, lead)} eager />
 			</div>
 		)
@@ -65,7 +65,7 @@ const columns = count === 4 ? 2 : Math.min(count, 3);
 	}
 	{
 		site && (
-			<div class="media">
+			<div class="media grow">
 				<Website site={site} title={title}>
 					<ProjectDetails slot="after-cover" paragraphs={paragraphs} info={info} url={site.url} />
 				</Website>

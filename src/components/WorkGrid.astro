@@ -1,0 +1,59 @@
+---
+/**
+ * All the projects, in the order and sizes set in the gallery settings. Used on the Work
+ * page, where the filters hide cards, and under the home page's headline.
+ */
+import WorkCard from './WorkCard.astro';
+import { columnsFor, gallery, ordered } from '../data/projects';
+
+interface Props {
+	/** Load the first row at once, when the grid is near the top of the page. */
+	eager?: boolean;
+}
+
+const { eager = true } = Astro.props;
+const spans = gallery.map(({ size }) => columnsFor[size]);
+---
+
+<div class="grid">
+	{ordered.map((project, i) => <WorkCard project={project} span={spans[i]} eager={eager && i < 3} />)}
+	<p class="empty" hidden>Coming soon</p>
+</div>
+
+<style>
+	/* 12 columns. Each card spans the columns set in the gallery settings; a filter only
+	   hides cards, so the rest keep their size. */
+	.grid {
+		display: grid;
+		grid-template-columns: repeat(12, minmax(0, 1fr));
+		align-items: start;
+		gap: 80px 24px;
+		padding-top: 48px;
+	}
+
+	.empty {
+		grid-column: 1 / -1;
+		margin: 0;
+		color: #999;
+		font-size: 17px;
+		font-weight: 400;
+	}
+
+	.empty[hidden] {
+		display: none;
+	}
+
+	@media (max-width: 1000px) {
+		.grid {
+			gap: 56px 20px;
+		}
+	}
+
+	@media (max-width: 640px) {
+		.grid {
+			grid-template-columns: minmax(0, 1fr);
+			gap: 44px;
+			padding-top: 32px;
+		}
+	}
+</style>
