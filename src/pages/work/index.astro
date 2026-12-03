@@ -95,6 +95,16 @@ import { name } from '../../data/site';
 		animation-duration: 0.25s;
 	}
 
+	/* The page around the cards is the same before and after: no fade, no rise. */
+	:global(html.filtering::view-transition-old(root)) {
+		animation: none;
+		opacity: 0;
+	}
+
+	:global(html.filtering::view-transition-new(root)) {
+		animation: none;
+	}
+
 	@media (max-width: 640px) {
 		.content {
 			padding-inline: calc(20 * var(--u));
@@ -151,8 +161,17 @@ import { name } from '../../data/site';
 	function choose(filter: string, animate: boolean) {
 		if (!ids.includes(filter)) filter = 'all';
 		if (filter === current) return;
-		if (animate && document.startViewTransition && !calm.matches) document.startViewTransition(() => layout(filter));
-		else layout(filter);
+		if (!animate || !document.startViewTransition || calm.matches) return layout(filter);
+		// Each card is named only for this change, so it moves to its new place. Named all the
+		// time, the cards would also try to move between pages, which looks broken.
+		// The rest of the page (the title, the filters) stays put, without the rise of a page change.
+		cards.forEach((card) => (card.style.viewTransitionName = `card-${card.dataset.slug}`));
+		document.documentElement.classList.add('filtering');
+		const change = document.startViewTransition(() => layout(filter));
+		change.finished.finally(() => {
+			cards.forEach((card) => (card.style.viewTransitionName = ''));
+			document.documentElement.classList.remove('filtering');
+		});
 	}
 
 	links.forEach((link) => {

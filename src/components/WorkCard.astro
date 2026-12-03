@@ -26,7 +26,8 @@ const width = span === 12 ? '(max-width: 640px) 92vw, 86vw' : '(max-width: 640px
 	class="card grow"
 	href={`/work/${slug}/`}
 	data-category={category}
-	style={`--span: ${span}; --span-t: ${tabletSpan}; view-transition-name: card-${slug}`}
+	data-slug={slug}
+	style={`--span: ${span}; --span-t: ${tabletSpan}`}
 >
 	<div class="thumb">
 		<Image

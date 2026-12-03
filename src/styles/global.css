@@ -44,21 +44,32 @@ html {
 	}
 }
 
-/* From the top bar to a part of the home page, a glide rather than a jump. */
-@media (prefers-reduced-motion: no-preference) {
-	html {
-		scroll-behavior: smooth;
-	}
-}
 
-/* Going from page to page, the new page fades in while the top bar stays put. */
+/* Going from page to page, the top bar stays put while the old page fades away and the new
+   one comes in softly, rising a touch into place. */
 @view-transition {
 	navigation: auto;
 }
 
-::view-transition-old(root),
+@keyframes page-out {
+	to {
+		opacity: 0;
+	}
+}
+
+@keyframes page-in {
+	from {
+		opacity: 0;
+		transform: translateY(14px);
+	}
+}
+
+::view-transition-old(root) {
+	animation: page-out 0.32s cubic-bezier(0.4, 0, 1, 1) both;
+}
+
 ::view-transition-new(root) {
-	animation-duration: 0.2s;
+	animation: page-in 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0.12s both;
 }
 
 @media (prefers-reduced-motion: reduce) {

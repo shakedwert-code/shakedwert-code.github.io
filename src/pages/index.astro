@@ -11,6 +11,9 @@ import WorkGrid from '../components/WorkGrid.astro';
 import { contact } from '../data/site';
 import { heroStar } from '../utils/star';
 
+// The hero's "Let's talk" opens a chat on WhatsApp.
+const whatsapp = contact.find(({ label }) => label === 'WhatsApp')!.href;
+
 // Each line leads to the work it speaks of.
 const headline = [
 	{ text: 'I design.', href: '/work/#branding' },
@@ -26,12 +29,27 @@ const headline = [
 	<main class="page">
 		<div class="canvas">
 			<Headline lines={headline.map(({ text }) => text)} links={headline.map(({ href }) => href)} />
+			<!-- Under the last line: straight to a chat on WhatsApp. -->
+			<a class="talk ink-text" href={whatsapp} target="_blank" rel="noopener noreferrer">
+				Let’s talk
+				<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8H13M9 4L13 8L9 12"></path></svg>
+			</a>
 			<Star points={heroStar} class="hero float" />
+			<!-- The star switches on like stage lights whenever the site is opened or reloaded here.
+			     Coming back from another page of the site, it is simply there. Runs before the
+			     first paint, so it never shows twice. -->
+			<script is:inline>
+				try {
+					const from = document.referrer && new URL(document.referrer).origin;
+					const reload = performance.getEntriesByType('navigation')[0]?.type === 'reload';
+					if (from === location.origin && !reload) document.querySelector('.hero')?.classList.add('lit');
+				} catch {}
+			</script>
 		</div>
 
-		<!-- Further down, every part of the site in the top bar's order. On a phone, only the
-		     work: the rest are their own pages there. -->
-		<Section id="work" title="Work">
+		<!-- Further down, every part of the site in the top bar’s order, on a computer only: on a
+		     phone the menu leads to each part’s own page. -->
+		<Section id="work" title="Work" wideOnly>
 			<a class="all" href="/work/">
 				All work
 				<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8H13M9 4L13 8L9 12"></path></svg>
@@ -78,14 +96,102 @@ const headline = [
 	/* Scrolling down, it grows back to the mockup's size. Only where the browser ties
 	   animation to scrolling; elsewhere it simply stays a little smaller. */
 	@supports (animation-timeline: scroll()) {
-		@media (prefers-reduced-motion: no-preference) {
+		@media (prefers-reduced-motion: no-preference) and (min-width: 1081px) {
 			.canvas :global(.hero) {
+				animation:
+					float 3.5s ease-in-out infinite alternate,
+					star-grows linear both,
+					star-settles 1.3s cubic-bezier(0.65, 0, 0.35, 1) 1.75s both;
+				animation-timeline: auto, scroll(root), auto;
+				animation-range: normal, 0 70vh, normal;
+			}
+
+			/* Coming back to this page, it is already in its place. */
+			.canvas :global(.hero.lit) {
 				animation:
 					float 3.5s ease-in-out infinite alternate,
 					star-grows linear both;
 				animation-timeline: auto, scroll(root);
 				animation-range: normal, 0 70vh;
 			}
+		}
+	}
+
+	/* It lights up whole, a little higher, then sinks to where the window cuts it off: a hint
+	   to scroll down. */
+	@keyframes star-settles {
+		from {
+			translate: 0 calc(-0.3 * var(--star-h));
+		}
+	}
+
+	/* Without the parts below (a tablet), the hero is the whole page, as in the mockup. */
+	@media (max-width: 1080px) {
+		.canvas {
+			height: calc(490 * var(--u));
+		}
+
+		.canvas :global(.hero) {
+			left: calc(var(--x) * var(--u));
+			top: calc(var(--y) * var(--u));
+			width: calc(var(--w) * var(--u));
+			animation: float 3.5s ease-in-out infinite alternate;
+		}
+	}
+
+	/* Dark, a few quick flickers as the lights warm up, then on, with a short burst of glow
+	   that settles. */
+	@media (prefers-reduced-motion: no-preference) {
+		.canvas :global(.hero:not(.lit) .shape) {
+			animation: lights-on 1.9s linear 0.35s both;
+		}
+	}
+
+	@keyframes lights-on {
+		0%,
+		5% {
+			opacity: 0;
+		}
+		6% {
+			opacity: 0.85;
+		}
+		9% {
+			opacity: 0.85;
+		}
+		10%,
+		24% {
+			opacity: 0;
+		}
+		25% {
+			opacity: 1;
+		}
+		28% {
+			opacity: 1;
+		}
+		29% {
+			opacity: 0.1;
+		}
+		32% {
+			opacity: 0.1;
+		}
+		33% {
+			opacity: 0.7;
+		}
+		35% {
+			opacity: 0.7;
+		}
+		36%,
+		53% {
+			opacity: 0.05;
+			filter: var(--glow);
+		}
+		54% {
+			opacity: 1;
+			filter: var(--glow) brightness(1.45) drop-shadow(0 0 calc(30 * var(--u)) rgb(255 70 75 / 0.75));
+		}
+		100% {
+			opacity: 1;
+			filter: var(--glow);
 		}
 	}
 
@@ -97,6 +203,32 @@ const headline = [
 		to {
 			scale: 1.43;
 		}
+	}
+
+	/* Under the headline's last line, lined up with its left edge. */
+	.talk {
+		position: absolute;
+		left: calc(58.7 * var(--u));
+		top: calc(442 * var(--u));
+		display: inline-flex;
+		align-items: center;
+		gap: 0.55em;
+		font-size: clamp(17px, 1.21vw, 26px);
+		line-height: 1;
+	}
+
+	.talk svg {
+		width: 0.95em;
+		fill: none;
+		stroke: var(--red);
+		stroke-width: 2;
+		stroke-linecap: round;
+		stroke-linejoin: round;
+		transition: transform 0.3s ease-out;
+	}
+
+	.talk:hover svg {
+		transform: translateX(4px);
 	}
 
 	/* Right under the line, then the cards. */
@@ -160,6 +292,13 @@ const headline = [
 			height: auto;
 			margin-top: 0;
 			padding: calc(6 * var(--u)) calc(20 * var(--u)) calc(40 * var(--u));
+		}
+
+		.talk {
+			position: static;
+			justify-self: start;
+			margin-top: calc(-16 * var(--u));
+			font-size: 17px;
 		}
 
 		.canvas :global(.hero) {

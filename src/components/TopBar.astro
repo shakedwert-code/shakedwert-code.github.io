@@ -220,34 +220,54 @@ const current = (href: string) =>
 	band();
 	addEventListener('scroll', band, { passive: true });
 
-	// On the home page, the name glides back to the top, easing in and out, instead of
-	// reloading the page. It stops if the visitor scrolls meanwhile.
-	const home = document.querySelector<HTMLAnchorElement>('header .name')!;
+	// On the home page, the name and the bar's links glide to their place, easing in and out,
+	// instead of jumping or reloading. A glide stops if the visitor scrolls meanwhile. Coming
+	// from another page, the browser lands on the place directly.
 	const calm = matchMedia('(prefers-reduced-motion: reduce)');
-	home.addEventListener('click', (event) => {
-		if (location.pathname !== '/' || event.metaKey || event.ctrlKey || event.shiftKey) return;
-		event.preventDefault();
-		history.replaceState(null, '', '/');
+	const ease = (t: number) => (t < 0.5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2);
+	let gliding = 0;
+
+	function glide(to: number) {
 		const from = scrollY;
-		if (calm.matches || from === 0) return scrollTo({ top: 0, behavior: 'instant' });
-		const duration = Math.min(1400, 700 + from / 10);
+		const distance = to - from;
+		cancelAnimationFrame(gliding);
+		if (calm.matches || Math.abs(distance) < 2) return scrollTo({ top: to, behavior: 'instant' });
+		const duration = Math.min(1300, 550 + Math.abs(distance) / 8);
 		const begin = performance.now();
-		let stopped = false;
-		const stop = () => (stopped = true);
+		const stop = () => cancelAnimationFrame(gliding);
 		addEventListener('wheel', stop, { once: true, passive: true });
 		addEventListener('touchstart', stop, { once: true, passive: true });
-		const ease = (t: number) => (t < 0.5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2);
 		const step = (now: number) => {
-			if (stopped) return;
 			const t = Math.min(1, (now - begin) / duration);
-			scrollTo({ top: from * (1 - ease(t)), behavior: 'instant' });
-			if (t < 1) requestAnimationFrame(step);
+			scrollTo({ top: from + distance * ease(t), behavior: 'instant' });
+			if (t < 1) gliding = requestAnimationFrame(step);
 			else {
 				removeEventListener('wheel', stop);
 				removeEventListener('touchstart', stop);
 			}
 		};
-		requestAnimationFrame(step);
+		gliding = requestAnimationFrame(step);
+	}
+
+	const plain = (event: MouseEvent) => !(event.metaKey || event.ctrlKey || event.shiftKey || event.altKey);
+
+	document.querySelector<HTMLAnchorElement>('header .name')!.addEventListener('click', (event) => {
+		if (location.pathname !== '/' || !plain(event)) return;
+		event.preventDefault();
+		history.replaceState(null, '', '/');
+		glide(0);
+	});
+
+	document.querySelectorAll<HTMLAnchorElement>('.bar a[href^="/#"]').forEach((link) => {
+		link.addEventListener('click', (event) => {
+			const id = link.hash.slice(1);
+			const target = document.getElementById(id);
+			if (location.pathname !== '/' || !target || !plain(event)) return;
+			event.preventDefault();
+			history.replaceState(null, '', `/#${id}`);
+			const margin = parseFloat(getComputedStyle(target).scrollMarginTop) || 0;
+			glide(Math.min(target.getBoundingClientRect().top + scrollY - margin, document.documentElement.scrollHeight - innerHeight));
+		});
 	});
 
 	// Close the menu, so it isn't still open when coming back to the page.
