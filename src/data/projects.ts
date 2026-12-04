@@ -25,6 +25,7 @@ import suites7 from '../assets/work/suites/page-7.webp';
 import suites8 from '../assets/work/suites/page-8.webp';
 import suites9 from '../assets/work/suites/page-9.webp';
 import suites10 from '../assets/work/suites/page-10.webp';
+import managerCover from '../assets/work/manager-dev/cover.webp';
 
 interface Screenshot {
 	src: ImageMetadata;
@@ -256,6 +257,27 @@ The website is currently under development, so this case study focuses exclusive
 			{ src: suites10, alt: 'Tokens quick reference, ending with the Suites logo' },
 		],
 	},
+	{
+		slug: 'manager-dev',
+		title: 'Manager.dev',
+		subtitle: 'Brand Identity',
+		category: 'branding',
+		thumbnail: managerCover,
+		text: `A brand identity project for Manager.dev, a professional newsletter for engineering managers in the tech industry.
+
+The challenge was to create a visual identity that bridges the worlds of technology and editorial content, balancing professionalism with an approachable and contemporary aesthetic.
+
+The visual language combines contrasting typographic weights, a muted blue color palette, and a marker-inspired graphic element that references the act of reading, highlighting, and identifying important information.
+
+The creative process involved logo design, the development of a standalone brand mark, a color and typography system, and the creation of brand guidelines.`,
+		info: [
+			{ label: 'Discipline', value: 'Branding, Visual Identity' },
+			{ label: 'Context', value: 'Commercial Project' },
+			{ label: 'Year', value: '2026' },
+			{ label: 'Role', value: 'Concept Development, Art Direction & Brand Design' },
+			{ label: 'Deliverables', value: 'Logo, Brand Mark, Color Palette, Typography & Brand Book' },
+		],
+	},
 ];
 
 /**
@@ -271,6 +293,7 @@ export const gallery: { slug: string; size: CardSize }[] = [
 	{ slug: 'dont-worry', size: 'half' },
 	{ slug: 'codo', size: 'half' },
 	{ slug: 'suites', size: 'half' },
+	{ slug: 'manager-dev', size: 'half' },
 ];
 
 export type CardSize = 'full' | 'large' | 'half' | 'small';

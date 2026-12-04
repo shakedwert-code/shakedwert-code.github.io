@@ -2,6 +2,8 @@
 /** One project's own page, with a way back to the gallery and on to its neighbours. */
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Project from '../../components/Project.astro';
+import ManagerBrandBook from '../../components/ManagerBrandBook.astro';
+import SuitesBrandBook from '../../components/SuitesBrandBook.astro';
 import { ordered, type Project as ProjectData } from '../../data/projects';
 import { name } from '../../data/site';
 
@@ -36,7 +38,21 @@ const summary = first.length > 160 ? `${first.slice(0, first.lastIndexOf(' ', 15
 				<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13 8H3M7 4L3 8L7 12"></path></svg>
 				Back to Work
 			</a>
-			<Project project={project} />
+			{
+				project.slug === 'suites' ? (
+					<Project project={project}>
+						<SuitesBrandBook slot="lead" part="lead" />
+						<SuitesBrandBook slot="more" part="more" />
+					</Project>
+				) : project.slug === 'manager-dev' ? (
+					<Project project={project}>
+						<ManagerBrandBook slot="lead" part="lead" />
+						<ManagerBrandBook slot="more" part="more" />
+					</Project>
+				) : (
+					<Project project={project} />
+				)
+			}
 			{
 				ordered.length > 1 && (
 					<nav class="neighbours" aria-label="More projects">

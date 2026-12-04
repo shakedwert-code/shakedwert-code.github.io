@@ -24,6 +24,10 @@ const hasDetails =
 
 // A series is always shown at one size: up to three in a row, and four as two by two.
 const count = videos.length;
+
+// A project can bring its own designed spreads (slots "lead" and "more") in place of its pages.
+const ownLead = Astro.slots.has('lead');
+const ownMore = Astro.slots.has('more');
 const columns = count === 4 ? 2 : Math.min(count, 3);
 ---
 
@@ -49,18 +53,30 @@ const columns = count === 4 ? 2 : Math.min(count, 3);
 		)
 	}
 	{
-		pages.length > 0 && (
-			<div class="media grow">
-				<DocumentPages pages={pages.slice(0, lead)} eager />
+		ownLead ? (
+			<div class="media">
+				<slot name="lead" />
 			</div>
+		) : (
+			pages.length > 0 && (
+				<div class="media grow">
+					<DocumentPages pages={pages.slice(0, lead)} eager />
+				</div>
+			)
 		)
 	}
 	{!site && hasDetails && <ProjectDetails paragraphs={paragraphs} info={info} />}
 	{
-		pages.length > lead && (
+		ownMore ? (
 			<div class="more">
-				<DocumentPages pages={pages.slice(lead)} />
+				<slot name="more" />
 			</div>
+		) : (
+			pages.length > lead && (
+				<div class="more">
+					<DocumentPages pages={pages.slice(lead)} />
+				</div>
+			)
 		)
 	}
 	{

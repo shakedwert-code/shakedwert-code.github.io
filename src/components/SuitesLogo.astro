@@ -1,0 +1,52 @@
+---
+/**
+ * The Suites logo, for the brand book on the Suites page: the symbol (three stacked bars)
+ * and the wordmark, in full color or in one color. The bars are vector; the wordmark is a
+ * mask taken from the brand book, so it can take any color.
+ */
+import wordmark from '../assets/work/suites/brand/wordmark.png';
+
+interface Props {
+	/** 'color': the three brand pinks with a dark pink wordmark. 'mono': all in `color`. */
+	variant?: 'color' | 'mono';
+	color?: string;
+	/** The symbol alone. */
+	symbol?: boolean;
+	class?: string;
+}
+
+const { variant = 'color', color = '#ffffff', symbol = false, class: className } = Astro.props;
+const mono = variant === 'mono';
+const pinks = mono ? [color, color, color] : ['#EF9DAB', '#E67189', '#DB486F'];
+const word = mono ? color : '#DB486F';
+const id = `suites-${Math.random().toString(36).slice(2, 8)}`;
+
+// The symbol's paths, placed in the lockup's box (measured from the brand book's cover).
+const bars = 'translate(0 63) scale(0.637) translate(-140.05 -236.41)';
+const viewBox = symbol ? '0 63 159 176' : '0 0 989 238';
+---
+
+<svg class={className} viewBox={viewBox} role="img" aria-label={symbol ? 'Suites symbol' : 'Suites'}>
+	<g transform={bars}>
+		<path fill={pinks[0]} d="M140.05,236.41h152.8c52.91,0,95.81,29.28,95.81,82.19h0s-214.3,0-214.3,0c-18.95,0-34.31-15.36-34.31-34.31v-47.88Z"></path>
+		<path fill={pinks[1]} d="M180.05,335.39h208.61v42.95c0,19.32-15.68,35-35,35h-213.61v-37.95c0-22.08,17.92-40,40-40Z"></path>
+		<path fill={pinks[2]} d="M388.66,512.32h-152.8c-52.91,0-95.81-29.28-95.81-82.19h0s214.3,0,214.3,0c18.95,0,34.31,15.36,34.31,34.31v47.88Z"></path>
+	</g>
+	{
+		!symbol && (
+			<>
+				<mask id={id} maskUnits="userSpaceOnUse" x="0" y="-10" width="1000" height="260">
+					<image href={wordmark.src} x="180" y="-4" width="814" height="247"></image>
+				</mask>
+				<rect x="170" y="-10" width="830" height="260" fill={word} mask={`url(#${id})`}></rect>
+			</>
+		)
+	}
+</svg>
+
+<style>
+	svg {
+		display: block;
+		overflow: visible;
+	}
+</style>

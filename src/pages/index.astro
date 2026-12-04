@@ -16,9 +16,9 @@ const whatsapp = contact.find(({ label }) => label === 'WhatsApp')!.href;
 
 // Each line leads to the work it speaks of.
 const headline = [
-	{ text: 'I design.', href: '/work/#branding' },
-	{ text: 'I direct.', href: '/work/maze-9/' },
 	{ text: 'I create.', href: '/playground/' },
+	{ text: 'I direct.', href: '/work/maze-9/' },
+	{ text: 'I design.', href: '/work/#branding' },
 	{ text: 'I make', href: '/work/#motion-animation' },
 	{ text: 'things', href: '/work/#motion-animation' },
 	{ text: 'move.', href: '/work/#motion-animation' },
@@ -294,28 +294,40 @@ const headline = [
 		padding-bottom: calc(40 * var(--u));
 	}
 
+	/* On a phone the home page is one screen, never scrolled: the headline, the link, and the
+	   star in whatever height is left under them (the page fills the screen below the bar). */
 	@media (max-width: 640px) {
+		.page {
+			display: flex;
+			flex: 1;
+			flex-direction: column;
+		}
+
 		.canvas {
 			display: grid;
-			gap: calc(40 * var(--u));
+			flex: 1;
+			grid-template-rows: auto auto minmax(72px, 1fr);
+			gap: calc(24 * var(--u));
 			height: auto;
 			margin-top: 0;
-			padding: calc(6 * var(--u)) calc(20 * var(--u)) calc(40 * var(--u));
+			padding: calc(6 * var(--u)) calc(20 * var(--u)) calc(22 * var(--u));
 		}
 
 		.talk {
 			position: static;
 			justify-self: start;
-			margin-top: calc(-16 * var(--u));
 			font-size: 17px;
 		}
 
+		/* As tall as the space allows, and never wider than about half the screen (57vw tall is
+		   that width, for this star's shape). Its width follows from its shape. */
 		.canvas :global(.hero) {
-			--mobile-width: 62%;
 			justify-self: end;
+			align-self: center;
 			left: auto;
 			top: auto;
-			width: var(--mobile-width);
+			width: auto;
+			height: min(100%, 57vw);
 			animation: float 3.5s ease-in-out infinite alternate;
 		}
 

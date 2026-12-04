@@ -1,0 +1,492 @@
+---
+/**
+ * The Suites brand book, laid out on the page as designed spreads: cover, logo, typeface
+ * and colors, then the clear space rule and the brand in use, on a tote bag and a book.
+ * Every size inside a designed spread is in cqi, so each one scales as a whole, like a
+ * slide. `part` picks the spreads above the description ('lead') or below it ('more').
+ */
+import '@fontsource-variable/onest';
+import '@fontsource-variable/hanken-grotesk';
+import '@fontsource-variable/jetbrains-mono';
+import { Image } from 'astro:assets';
+import SuitesLogo from './SuitesLogo.astro';
+import totePhoto from '../assets/work/suites/brand/tote-photo.webp';
+import bookPhoto from '../assets/work/suites/brand/book-photo.webp';
+
+interface Props {
+	part: 'lead' | 'more';
+}
+
+const { part } = Astro.props;
+
+const footer = ['Suites.dev', 'Brand Guidelines', 'Version 1.1', '2026'];
+const colors = [
+	{ name: 'Dark Pink', hex: '#DB486F', ink: '#fff', use: 'Brand color' },
+	{ name: 'Mid Pink', hex: '#E67189', ink: '#fff', use: 'Links & accents' },
+	{ name: 'Soft Pink', hex: '#EF9DAB', ink: '#0F0F11', use: 'Labels & tints' },
+	{ name: 'Night', hex: '#0F0F11', ink: '#fff', use: 'Background' },
+];
+---
+
+{
+	part === 'lead' ? (
+		<div class="book">
+			<section class="spread cover" aria-label="Brand guidelines cover">
+				<h2 class="display">
+					Brand
+					<br />
+					Guidelines
+				</h2>
+				<SuitesLogo class="corner" variant="mono" color="#0F0F11" symbol />
+				<ul class="foot">{footer.map((item) => <li>{item}</li>)}</ul>
+			</section>
+
+			<section class="spread logo" aria-label="Brand logo">
+				<div class="copy">
+					<h2 class="title">Brand Logo</h2>
+					<p>
+						The identity is built from two assets: the primary lockup, symbol and wordmark, and the
+						symbol alone. Three stacked bars in the brand pinks, like layered test suites stacking into
+						a stable structure, inspired by children's wooden building blocks.
+					</p>
+				</div>
+				<div class="panels">
+					<div class="panel" style="background: #DB486F">
+						<SuitesLogo class="lockup" variant="mono" color="#ffffff" />
+					</div>
+					<div class="panel" style="background: #0F0F11">
+						<SuitesLogo class="lockup" />
+					</div>
+					<div class="panel" style="background: #FAFAFC">
+						<SuitesLogo class="lockup" />
+					</div>
+				</div>
+				<ul class="foot">{footer.map((item) => <li>{item}</li>)}</ul>
+			</section>
+
+			<section class="spread type" aria-label="Typeface">
+				<div class="copy">
+					<h2 class="title">Typeface</h2>
+					<p>
+						Three families, each with one job. Headings are Onest Medium with slight negative tracking;
+						body and interface are Hanken Grotesk; all code is JetBrains Mono.
+					</p>
+					<dl class="families">
+						<div>
+							<dt style="font-family: 'Onest Variable'">Onest</dt>
+							<dd>Headings · 500</dd>
+						</div>
+						<div>
+							<dt style="font-family: 'Hanken Grotesk Variable'">Hanken Grotesk</dt>
+							<dd>Body & UI · 400–600</dd>
+						</div>
+						<div>
+							<dt style="font-family: 'JetBrains Mono Variable'">JetBrains Mono</dt>
+							<dd>Code · 400–500</dd>
+						</div>
+					</dl>
+				</div>
+				<p class="specimen" aria-hidden="true">Aa</p>
+				<ul class="foot">{footer.map((item) => <li>{item}</li>)}</ul>
+			</section>
+
+			<section class="spread colors" aria-label="Colors">
+				<div class="copy">
+					<h2 class="title">Colors</h2>
+					<p>
+						Three pinks taken from the logo itself, on a near-black neutral. Dark pink carries the
+						brand; mid pink marks links and active states; soft pink is for labels and subtle glows.
+					</p>
+				</div>
+				<div class="swatches">
+					{colors.map(({ name, hex, ink, use }, i) => (
+						<div class="swatch" style={`background: ${hex}; color: ${ink}`}>
+							<span class="mono">Color 0{i + 1}</span>
+							<span class="about">
+								<strong>{name}</strong>
+								<span>{use}</span>
+								<span class="mono">Hex: {hex.slice(1)}</span>
+							</span>
+						</div>
+					))}
+				</div>
+				<ul class="foot">{footer.map((item) => <li>{item}</li>)}</ul>
+			</section>
+		</div>
+	) : (
+		<div class="book">
+			<section class="spread space wide" aria-label="Clear space">
+				<div class="copy">
+					<h2 class="title">Clear Space</h2>
+					<p>
+						Keep free space of at least the height of one symbol bar, x, on every side of the lockup.
+						Below 120 px wide, use the symbol alone.
+					</p>
+				</div>
+				<div class="construction" aria-hidden="true">
+					<svg class="lines" viewBox="0 0 1300 420">
+						<g stroke="#EF9DAB" stroke-opacity="0.45" stroke-width="1.2" fill="none">
+							<rect x="155.5" y="90.5" width="989" height="238"></rect>
+							<rect x="105.5" y="40.5" width="1089" height="338" stroke-dasharray="6 6"></rect>
+							<line x1="0" y1="90.5" x2="1300" y2="90.5"></line>
+							<line x1="0" y1="328.5" x2="1300" y2="328.5"></line>
+							<line x1="155.5" y1="0" x2="155.5" y2="420"></line>
+							<line x1="1144.5" y1="0" x2="1144.5" y2="420"></line>
+							<line x1="314.5" y1="0" x2="314.5" y2="420" stroke-opacity="0.25"></line>
+						</g>
+						<g fill="#EF9DAB" font-family="JetBrains Mono Variable, monospace" font-size="15" text-anchor="middle">
+							<rect x="105.5" y="90.5" width="50" height="50" fill="#EF9DAB" fill-opacity="0.14"></rect>
+							<text x="130.5" y="121">x</text>
+							<rect x="1144.5" y="278.5" width="50" height="50" fill="#EF9DAB" fill-opacity="0.14"></rect>
+							<text x="1169.5" y="309">x</text>
+							<rect x="650" y="40.5" width="50" height="50" fill="#EF9DAB" fill-opacity="0.14"></rect>
+							<text x="675" y="71">x</text>
+							<rect x="650" y="328.5" width="50" height="50" fill="#EF9DAB" fill-opacity="0.14"></rect>
+							<text x="675" y="359">x</text>
+						</g>
+					</svg>
+					<SuitesLogo class="placed" />
+				</div>
+				<ul class="foot">{footer.map((item) => <li>{item}</li>)}</ul>
+			</section>
+
+			<figure class="spread mockup">
+				<Image
+					src={totePhoto}
+					alt="A pink canvas tote bag carried on the shoulder, with a small Suites logo embroidered in white thread at the top center and the line Code is the hero printed below"
+					widths={[640, 1280, 1920]}
+					quality={90}
+					sizes="(max-width: 800px) 100vw, 42vw"
+					style="object-position: 50% 62%"
+				/>
+			</figure>
+			<figure class="spread mockup">
+				<Image
+					src={bookPhoto}
+					alt="Hands holding the Suites brand book: a soft pink and dark pink cover with only the white Suites logo near the bottom"
+					widths={[640, 1280, 1920]}
+					quality={90}
+					sizes="(max-width: 800px) 100vw, 42vw"
+				/>
+			</figure>
+		</div>
+	)
+}
+
+<style>
+	.book {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 16px;
+	}
+
+	.spread {
+		position: relative;
+		aspect-ratio: 16 / 10;
+		overflow: hidden;
+		margin: 0;
+		container-type: inline-size;
+		border-radius: 4px;
+		background: #f0f0f3;
+		color: #0f0f11;
+		font-family: 'Hanken Grotesk Variable', sans-serif;
+	}
+
+	.wide {
+		grid-column: 1 / -1;
+		aspect-ratio: 16 / 7;
+	}
+
+	h2 {
+		margin: 0;
+		font-family: 'Onest Variable', sans-serif;
+		font-weight: 500;
+		letter-spacing: -0.03em;
+		text-transform: uppercase;
+	}
+
+	.display {
+		position: absolute;
+		left: 4.5cqi;
+		top: 3.5cqi;
+		font-size: 10.5cqi;
+		line-height: 0.88;
+	}
+
+	.title {
+		font-size: 4.4cqi;
+		line-height: 1;
+	}
+
+	.copy {
+		position: absolute;
+		left: 4.5cqi;
+		top: 4.5cqi;
+		width: 42cqi;
+	}
+
+	/* Text to read stays readable at any size of spread: it scales with the spread, but never
+	   below 12 px. */
+	.copy p {
+		margin: 2.2cqi 0 0;
+		color: #4b4b52;
+		font-size: clamp(12px, 2.1cqi, 15px);
+		line-height: 1.5;
+	}
+
+	/* The small print along the bottom, as on every page of the printed book. */
+	.foot {
+		position: absolute;
+		left: 4.5cqi;
+		right: 4.5cqi;
+		bottom: 3cqi;
+		display: grid;
+		grid-template-columns: repeat(4, 1fr);
+		margin: 0;
+		padding: 0;
+		list-style: none;
+		font-family: 'JetBrains Mono Variable', monospace;
+		font-size: clamp(9px, 1.35cqi, 12px);
+		letter-spacing: 0.08em;
+		text-transform: uppercase;
+		opacity: 0.6;
+	}
+
+	.cover {
+		background: #db486f;
+	}
+
+	.cover :global(.corner) {
+		position: absolute;
+		right: 4.5cqi;
+		top: 4.5cqi;
+		width: 8cqi;
+	}
+
+	/* Three stacked panels, the logo on each of its surfaces. */
+	.panels {
+		position: absolute;
+		right: 4.5cqi;
+		top: 4.5cqi;
+		bottom: 8cqi;
+		display: grid;
+		grid-template-rows: repeat(3, 1fr);
+		width: 44cqi;
+	}
+
+	.panel {
+		display: grid;
+		place-items: center;
+	}
+
+	.panel :global(.lockup) {
+		width: 50%;
+	}
+
+	.type {
+		background: #fafafc;
+	}
+
+	.families {
+		display: grid;
+		gap: 1.6cqi;
+		margin: 4cqi 0 0;
+	}
+
+	.families div {
+		display: flex;
+		align-items: baseline;
+		justify-content: space-between;
+		padding-bottom: 1.2cqi;
+		border-bottom: 1px solid rgb(15 15 17 / 0.12);
+	}
+
+	.families dt {
+		font-size: 3cqi;
+		font-weight: 500;
+		line-height: 1;
+	}
+
+	.families dd {
+		margin: 0;
+		color: #646469;
+		font-family: 'JetBrains Mono Variable', monospace;
+		font-size: clamp(10px, 1.5cqi, 13px);
+		text-transform: uppercase;
+	}
+
+	/* Big, but clear of the small print along the bottom. */
+	.specimen {
+		position: absolute;
+		right: 4.5cqi;
+		bottom: 8cqi;
+		margin: 0;
+		font-family: 'Onest Variable', sans-serif;
+		font-size: 31cqi;
+		font-weight: 500;
+		letter-spacing: -0.05em;
+		line-height: 0.8;
+	}
+
+	.swatches {
+		position: absolute;
+		right: 4.5cqi;
+		top: 4.5cqi;
+		bottom: 8cqi;
+		display: grid;
+		grid-template-columns: repeat(2, 1fr);
+		grid-template-rows: repeat(2, 1fr);
+		width: 45cqi;
+	}
+
+	.swatch {
+		display: flex;
+		flex-direction: column;
+		justify-content: space-between;
+		padding: 2cqi;
+		font-size: clamp(11px, 1.8cqi, 15px);
+		line-height: 1.35;
+	}
+
+	.swatch .about {
+		display: grid;
+		gap: 0.4cqi;
+	}
+
+	.swatch strong {
+		font-family: 'Onest Variable', sans-serif;
+		font-size: 2.6cqi;
+		font-weight: 500;
+	}
+
+	.mono {
+		font-family: 'JetBrains Mono Variable', monospace;
+		font-size: clamp(9px, 1.4cqi, 12px);
+		letter-spacing: 0.06em;
+		text-transform: uppercase;
+	}
+
+	/* The clear space rule, drawn like a construction sheet on the brand's dark grid. */
+	.space {
+		background:
+			linear-gradient(rgb(255 255 255 / 0.04) 1px, transparent 1px) 0 0 / 4cqi 4cqi,
+			linear-gradient(90deg, rgb(255 255 255 / 0.04) 1px, transparent 1px) 0 0 / 4cqi 4cqi,
+			#0f0f11;
+		color: #f6f6f8;
+	}
+
+	.space .copy {
+		width: 26cqi;
+	}
+
+	.space .copy p {
+		color: #9f9fa4;
+	}
+
+	.space .title {
+		color: #ef9dab;
+	}
+
+	.construction {
+		position: absolute;
+		right: 4.5cqi;
+		top: 50%;
+		width: 58cqi;
+		translate: 0 -55%;
+	}
+
+	.construction .lines {
+		width: 100%;
+	}
+
+	.construction :global(.placed) {
+		position: absolute;
+		left: calc(155.5 / 1300 * 100%);
+		top: calc(90.5 / 420 * 100%);
+		width: calc(989 / 1300 * 100%);
+	}
+
+	/* The brand in use: two photos side by side, portrait. */
+	.mockup {
+		aspect-ratio: 4 / 5;
+		background: #0f0f11;
+	}
+
+	.mockup :global(img) {
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+	}
+
+	@media (max-width: 800px) {
+		.book {
+			grid-template-columns: minmax(0, 1fr);
+		}
+
+		.wide {
+			aspect-ratio: 16 / 10;
+		}
+
+		/* On a phone a spread with text is a page: the text on top at a size to read, the
+		   picture under it, as tall as the two need. */
+		.spread:has(.copy) {
+			display: flex;
+			flex-direction: column;
+			gap: 8cqi;
+			aspect-ratio: auto;
+			padding: 8cqi 6cqi 16cqi;
+		}
+
+		.spread:has(.copy) .copy {
+			position: static;
+			width: auto;
+		}
+
+		.title {
+			font-size: 9cqi;
+		}
+
+		.panels,
+		.swatches {
+			position: static;
+			width: auto;
+			height: 90cqi;
+		}
+
+		.swatch strong {
+			font-size: 5cqi;
+		}
+
+		.families dt {
+			font-size: 6cqi;
+		}
+
+		.specimen {
+			position: static;
+			align-self: flex-end;
+			font-size: 44cqi;
+		}
+
+		/* Still the frame the logo is placed in. */
+		.construction {
+			position: relative;
+			top: auto;
+			right: auto;
+			width: 100%;
+			translate: none;
+		}
+
+		/* The small print: first and last item only. */
+		.foot {
+			left: 6cqi;
+			right: 6cqi;
+			bottom: 5cqi;
+			grid-template-columns: 1fr auto;
+		}
+
+		.foot li:nth-child(2),
+		.foot li:nth-child(3) {
+			display: none;
+		}
+	}
+</style>
