@@ -14,7 +14,7 @@ import dontWorry from '../assets/work/dont-worry/dont-worry.webp';
 import quit1 from '../assets/work/i-quit/part-1.webp';
 import quit2 from '../assets/work/i-quit/part-2.webp';
 import quit3 from '../assets/work/i-quit/part-3.webp';
-import suitesCover from '../assets/work/suites/cover.webp';
+import suitesCover from '../assets/work/suites/cover-logo.webp';
 import suites1 from '../assets/work/suites/page-1.webp';
 import suites2 from '../assets/work/suites/page-2.webp';
 import suites3 from '../assets/work/suites/page-3.webp';
