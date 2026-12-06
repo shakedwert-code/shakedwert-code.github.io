@@ -99,7 +99,7 @@ The physical manipulation of the images serves as a visual metaphor for the way 
 		info: [
 			{ label: 'Discipline', value: 'Motion Design, Mixed Media' },
 			{ label: 'Format', value: 'Experimental Short Film' },
-			{ label: 'Context', value: 'Academic Project — Shenkar' },
+			{ label: 'Context', value: 'Academic Project, Shenkar' },
 			{ label: 'Year', value: '2026' },
 			{ label: 'Duration', value: '18 seconds' },
 			{ label: 'Role', value: 'Concept Development, Art Direction, Image-Making, Animation, Editing & Sound Design' },
@@ -125,7 +125,7 @@ The creative process involved concept development, storyboarding, photography, h
 		info: [
 			{ label: 'Discipline', value: 'Motion Design, Mixed Media Animation' },
 			{ label: 'Format', value: 'Three-Part Animated Series' },
-			{ label: 'Context', value: 'Academic Project — Shenkar' },
+			{ label: 'Context', value: 'Academic Project, Shenkar' },
 			{ label: 'Year', value: '2026' },
 			{ label: 'Role', value: 'Concept, Art Direction, Photography, Illustration, Animation & Sound Design' },
 			{ label: 'Technique', value: 'Mixed Media Stop Motion' },
@@ -151,7 +151,7 @@ All imagery was created exclusively using AI tools. The creative process involve
 		info: [
 			{ label: 'Discipline', value: 'Motion Design, AI Image-Making, Sound Design' },
 			{ label: 'Format', value: 'TV Title Sequence' },
-			{ label: 'Context', value: 'Academic Project — Shenkar' },
+			{ label: 'Context', value: 'Academic Project, Shenkar' },
 			{ label: 'Year', value: '2026' },
 			{ label: 'Duration', value: '40 seconds' },
 			{ label: 'Role', value: 'Concept, Art Direction, Image-Making, Motion & Sound Design' },
@@ -176,7 +176,7 @@ I created a personal interpretation of the song by combining childhood archival 
 		info: [
 			{ label: 'Discipline', value: 'Motion Design' },
 			{ label: 'Format', value: 'Motion Graphics Film' },
-			{ label: 'Context', value: 'Academic Project — Shenkar' },
+			{ label: 'Context', value: 'Academic Project, Shenkar' },
 			{ label: 'Year', value: '2025' },
 			{ label: 'Duration', value: '36 seconds' },
 			{ label: 'Role', value: 'Concept Development, Art Direction, Motion Design & Video Editing' },
@@ -201,7 +201,7 @@ The creative process involved concept development, creative direction, productio
 		info: [
 			{ label: 'Discipline', value: 'Advertising, Filmmaking' },
 			{ label: 'Format', value: 'Live-Action Commercial' },
-			{ label: 'Context', value: 'Academic Project — Shenkar' },
+			{ label: 'Context', value: 'Academic Project, Shenkar' },
 			{ label: 'Year', value: '2025' },
 			{ label: 'Duration', value: '1:35' },
 			{ label: 'Role', value: 'Concept Development, Creative Direction, Production & Video Editing' },
@@ -256,7 +256,7 @@ The process involved designing the homepage and developing a consistent visual l
 
 The challenge was to build a master brand that brings a growing family of products together under one visual identity, without looking like another generic tech brand.
 
-The visual concept was inspired by children's wooden construction toys — simple, individual pieces that can be assembled in different ways to create something bigger. This idea of modularity became the foundation of the brand identity, reflecting the flexibility and interconnected nature of the company's products.
+The visual concept was inspired by children's wooden construction toys: simple, individual pieces that can be assembled in different ways to create something bigger. This idea of modularity became the foundation of the brand identity, reflecting the flexibility and interconnected nature of the company's products.
 
 The concept is expressed through the modular logo, graphic elements, typography, and the use of pink as the brand's signature color. The visual system balances the playful nature of the original inspiration with the precision of a technology brand.
 
