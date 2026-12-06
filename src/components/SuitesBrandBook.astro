@@ -156,7 +156,7 @@ const colors = [
 					alt="A pink canvas tote bag carried on the shoulder, with a small Suites logo embroidered in white thread at the top center and the line Code is the hero printed below"
 					widths={[640, 1280, 1920]}
 					quality={90}
-					sizes="(max-width: 800px) 100vw, 42vw"
+					sizes="(max-width: 800px) 80vw, 31vw"
 					style="object-position: 50% 62%"
 				/>
 			</figure>
@@ -166,7 +166,7 @@ const colors = [
 					alt="Hands holding the Suites brand book: a soft pink and dark pink cover with only the white Suites logo near the bottom"
 					widths={[640, 1280, 1920]}
 					quality={90}
-					sizes="(max-width: 800px) 100vw, 42vw"
+					sizes="(max-width: 800px) 80vw, 31vw"
 				/>
 			</figure>
 		</div>
@@ -406,10 +406,20 @@ const colors = [
 		width: calc(989 / 1300 * 100%);
 	}
 
-	/* The brand in use: two photos side by side, portrait. */
+	/* The brand in use: two photos side by side, portrait, a pair smaller than the spreads
+	   and centered under them. */
 	.mockup {
+		width: 72%;
 		aspect-ratio: 4 / 5;
 		background: #0f0f11;
+	}
+
+	.mockup:nth-of-type(odd) {
+		justify-self: end;
+	}
+
+	.mockup:nth-of-type(even) {
+		justify-self: start;
 	}
 
 	.mockup :global(img) {
@@ -425,6 +435,12 @@ const colors = [
 
 		.wide {
 			aspect-ratio: 16 / 10;
+		}
+
+		/* One under the other, centered. */
+		.mockup:nth-of-type(n) {
+			width: 80%;
+			justify-self: center;
 		}
 
 		/* On a phone a spread with text is a page: the text on top at a size to read, the

@@ -26,6 +26,7 @@ import suites8 from '../assets/work/suites/page-8.webp';
 import suites9 from '../assets/work/suites/page-9.webp';
 import suites10 from '../assets/work/suites/page-10.webp';
 import managerCover from '../assets/work/manager-dev/cover.webp';
+import weRemember from '../assets/work/we-remember-differently/hearts.webp';
 
 interface Screenshot {
 	src: ImageMetadata;
@@ -81,6 +82,32 @@ export interface Project {
 }
 
 export const projects: Project[] = [
+	{
+		slug: 'we-remember-differently',
+		title: 'We Remember Differently',
+		subtitle: 'Experimental Short Film',
+		category: 'motion-animation',
+		thumbnail: weRemember,
+		preview: { src: '/videos/we-remember-differently/we-remember-differently.mp4' },
+		text: `An 18-second mixed-media motion piece exploring the selective and subjective nature of human memory, created as part of my Visual Communication studies at Shenkar.
+
+The concept is based on the idea that memory is not an accurate recording of reality, but a personal interpretation shaped by emotions, experiences, and time. Two people can experience the exact same moment and remember it completely differently.
+
+The creative process combines analog and digital techniques. I printed photographs, drew directly onto them, scanned the altered images, and brought them into After Effects for animation and editing.
+
+The physical manipulation of the images serves as a visual metaphor for the way we continuously alter and reconstruct our memories.`,
+		info: [
+			{ label: 'Discipline', value: 'Motion Design, Mixed Media' },
+			{ label: 'Format', value: 'Experimental Short Film' },
+			{ label: 'Context', value: 'Academic Project — Shenkar' },
+			{ label: 'Year', value: '2026' },
+			{ label: 'Duration', value: '18 seconds' },
+			{ label: 'Role', value: 'Concept Development, Art Direction, Image-Making, Animation, Editing & Sound Design' },
+			{ label: 'Technique', value: 'Hand-Drawn Illustration, Print, Scan & Digital Animation' },
+			{ label: 'Tools', value: 'Adobe After Effects' },
+		],
+		videos: [{ src: '/videos/we-remember-differently/we-remember-differently.mp4', poster: weRemember }],
+	},
 	{
 		slug: 'i-quit',
 		title: 'I Quit',
@@ -287,6 +314,7 @@ The creative process involved logo design, the development of a standalone brand
  * The same order sets “Previous” and “Next” on the project pages.
  */
 export const gallery: { slug: string; size: CardSize }[] = [
+	{ slug: 'we-remember-differently', size: 'half' },
 	{ slug: 'baby-reindeer', size: 'half' },
 	{ slug: 'i-quit', size: 'half' },
 	{ slug: 'maze-9', size: 'half' },
