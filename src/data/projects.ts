@@ -26,7 +26,7 @@ import suites8 from '../assets/work/suites/page-8.webp';
 import suites9 from '../assets/work/suites/page-9.webp';
 import suites10 from '../assets/work/suites/page-10.webp';
 import managerCover from '../assets/work/manager-dev/cover.webp';
-import weRemember from '../assets/work/we-remember-differently/hearts.webp';
+import weRemember from '../assets/work/we-remember-differently/hearts-final.webp';
 
 interface Screenshot {
 	src: ImageMetadata;
